@@ -48,3 +48,25 @@ func TestYAMLRules(t *testing.T) {
 		t.Fatalf("expected custom YAML rule finding: %s", stdout.String())
 	}
 }
+
+func TestBaselineSuppression(t *testing.T) {
+	var stdout, stderr bytes.Buffer
+	code := Execute([]string{"scan", "--path", "../../examples/sample-configs", "--format", "json", "--baseline", "../../examples/sample-configs/baseline.json"}, &stdout, &stderr)
+	if code != 0 {
+		t.Fatalf("scan exited with %d: %s", code, stderr.String())
+	}
+	if bytes.Contains(stdout.Bytes(), []byte(`"id": "MCP021"`)) {
+		t.Fatalf("expected baseline to suppress MCP021: %s", stdout.String())
+	}
+}
+
+func TestPolicyCheckCommand(t *testing.T) {
+	var stdout, stderr bytes.Buffer
+	code := Execute([]string{"policy", "check", "--path", "../../examples/sample-configs", "--policy", "../../examples/sample-configs/mcp-audit-policy.yaml", "--fail-on", "none", "--format", "json"}, &stdout, &stderr)
+	if code != 0 {
+		t.Fatalf("policy check exited with %d: %s", code, stderr.String())
+	}
+	if !bytes.Contains(stdout.Bytes(), []byte("POL001")) {
+		t.Fatalf("expected policy finding: %s", stdout.String())
+	}
+}

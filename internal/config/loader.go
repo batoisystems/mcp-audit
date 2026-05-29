@@ -11,6 +11,7 @@ import (
 	"strings"
 
 	"github.com/batoi/mcp-audit/internal/mcp"
+	"gopkg.in/yaml.v3"
 )
 
 var configNames = map[string]bool{
@@ -86,7 +87,7 @@ func isCandidate(path string) bool {
 		return true
 	}
 	if strings.HasSuffix(clean, "package.json") || strings.HasSuffix(clean, "docker-compose.yml") || strings.HasSuffix(clean, "docker-compose.yaml") {
-		return false
+		return true
 	}
 	return strings.HasSuffix(clean, ".json")
 }
@@ -96,6 +97,13 @@ func loadFile(path string) ([]mcp.Server, error) {
 	if err != nil {
 		return nil, err
 	}
+	base := filepath.Base(path)
+	if base == "package.json" {
+		return loadPackageJSON(data, path)
+	}
+	if base == "docker-compose.yml" || base == "docker-compose.yaml" {
+		return loadDockerCompose(data, path)
+	}
 	var root map[string]any
 	if err := json.Unmarshal(data, &root); err != nil {
 		return nil, err
@@ -103,6 +111,72 @@ func loadFile(path string) ([]mcp.Server, error) {
 	servers := parseServers(root, path)
 	if len(servers) == 0 {
 		return nil, nil
+	}
+	return servers, nil
+}
+
+func loadPackageJSON(data []byte, path string) ([]mcp.Server, error) {
+	var root map[string]any
+	if err := json.Unmarshal(data, &root); err != nil {
+		return nil, err
+	}
+	scripts, ok := root["scripts"].(map[string]any)
+	if !ok {
+		return nil, nil
+	}
+	var servers []mcp.Server
+	for _, name := range sortedKeys(scripts) {
+		command, ok := scripts[name].(string)
+		if !ok {
+			continue
+		}
+		if !strings.Contains(strings.ToLower(name+" "+command), "mcp") {
+			continue
+		}
+		servers = append(servers, mcp.Server{
+			Name:        "package:" + name,
+			Command:     "sh",
+			Args:        []string{"-c", command},
+			Transport:   "stdio",
+			SourcePath:  path,
+			Description: "package.json script",
+		})
+	}
+	return servers, nil
+}
+
+func loadDockerCompose(data []byte, path string) ([]mcp.Server, error) {
+	var root map[string]any
+	if err := yaml.Unmarshal(data, &root); err != nil {
+		return nil, err
+	}
+	services, ok := root["services"].(map[string]any)
+	if !ok {
+		return nil, nil
+	}
+	var servers []mcp.Server
+	for _, name := range sortedKeys(services) {
+		service, ok := services[name].(map[string]any)
+		if !ok {
+			continue
+		}
+		text := strings.ToLower(name + " " + fmt.Sprint(service["image"]) + " " + fmt.Sprint(service["command"]))
+		if !strings.Contains(text, "mcp") {
+			continue
+		}
+		server := mcp.Server{
+			Name:       "compose:" + name,
+			Command:    stringValue(service["command"], ""),
+			Args:       stringSlice(service["command"]),
+			Env:        composeEnv(service["environment"]),
+			Transport:  "stdio",
+			SourcePath: path,
+		}
+		if server.Command == "" && len(server.Args) > 0 {
+			server.Command = server.Args[0]
+			server.Args = server.Args[1:]
+		}
+		servers = append(servers, server)
 	}
 	return servers, nil
 }
@@ -140,6 +214,25 @@ func sortedKeys(values map[string]any) []string {
 	}
 	sort.Strings(keys)
 	return keys
+}
+
+func composeEnv(v any) map[string]string {
+	switch raw := v.(type) {
+	case map[string]any:
+		return stringMap(raw)
+	case []any:
+		out := map[string]string{}
+		for _, item := range raw {
+			parts := strings.SplitN(fmt.Sprint(item), "=", 2)
+			if len(parts) == 2 {
+				out[parts[0]] = parts[1]
+			}
+		}
+		if len(out) > 0 {
+			return out
+		}
+	}
+	return nil
 }
 
 func normalizeServer(name string, value any, path string) (mcp.Server, bool) {

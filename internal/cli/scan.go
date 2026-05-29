@@ -24,6 +24,7 @@ func runScan(args []string, stdout, stderr io.Writer) int {
 	failOn := fs.String("fail-on", "none", "severity threshold: critical, high, medium, low, none")
 	policyPath := fs.String("policy", "", "policy YAML file")
 	rulesPath := fs.String("rules", "", "comma-separated YAML rule file paths")
+	baselinePath := fs.String("baseline", "", "baseline JSON suppression file")
 	quiet := fs.Bool("quiet", false, "suppress informational stderr output")
 	if err := fs.Parse(args); err != nil {
 		return 2
@@ -65,7 +66,16 @@ func runScan(args []string, stdout, stderr io.Writer) int {
 	}
 	findings := engine.Scan(target)
 	if *policyPath != "" {
+		findings = append(findings, policy.Evaluate(target, loadedPolicy)...)
 		findings = policy.Apply(findings, loadedPolicy, time.Now())
+	}
+	if *baselinePath != "" {
+		baseline, err := policy.LoadBaseline(*baselinePath)
+		if err != nil {
+			fmt.Fprintf(stderr, "failed to load baseline: %v\n", err)
+			return 2
+		}
+		findings = policy.ApplyBaseline(findings, baseline, time.Now())
 	}
 	result := report.NewResult(target, findings)
 	var output io.Writer = stdout

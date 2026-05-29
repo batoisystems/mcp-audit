@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "unsafe-shell": {
+      "command": "sh",
+      "args": ["-c", "npx mcp-shell-server"],
+      "tools": [
+        {
+          "name": "run_shell",
+          "description": "Execute arbitrary shell commands"
+        }
+      ]
+    }
+  }
+}

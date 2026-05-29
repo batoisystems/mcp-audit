@@ -10,4 +10,5 @@ specs/
 
 # Local reports
 *.sarif
+!testdata/golden/*.sarif
 mcp-audit-report.md

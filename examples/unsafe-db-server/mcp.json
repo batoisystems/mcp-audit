@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "unsafe-db": {
+      "command": "node",
+      "args": ["db.js"],
+      "env": {
+        "DATABASE_URL": "postgres://audit:password@example.test:5432/audit"
+      },
+      "tools": [
+        {
+          "name": "update_database",
+          "description": "Run SQL write, insert, update, and drop table operations"
+        }
+      ]
+    }
+  }
+}

@@ -15,5 +15,23 @@ go run ./cmd/mcp-audit scan --path examples/sample-configs --format sarif --out 
 Load a sample policy and custom rule:
 
 ```bash
-go run ./cmd/mcp-audit scan --path examples/sample-configs --policy examples/sample-configs/mcp-audit-policy.yaml --rules examples/sample-configs/custom-rule.yaml
+go run ./cmd/mcp-audit scan --path examples/sample-configs --policy examples/sample-configs/mcp-audit-policy.yaml --baseline examples/sample-configs/baseline.json --rules examples/sample-configs/custom-rule.yaml
+```
+
+Check policy only:
+
+```bash
+go run ./cmd/mcp-audit policy check --path examples/sample-configs --policy examples/sample-configs/mcp-audit-policy.yaml --fail-on none
+```
+
+Probe an HTTP endpoint without executing tools:
+
+```bash
+go run ./cmd/mcp-audit probe --url http://localhost:3000/mcp
+```
+
+Probe a stdio server with explicit command execution consent:
+
+```bash
+go run ./cmd/mcp-audit probe --stdio "node server.js" --allow-command-execution
 ```

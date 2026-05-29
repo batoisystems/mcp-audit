@@ -21,8 +21,7 @@ func Execute(args []string, stdout, stderr io.Writer) int {
 	case "probe":
 		return runProbe(args[1:], stdout, stderr)
 	case "policy":
-		fmt.Fprintln(stderr, "policy checks are planned for v0.2.0")
-		return 2
+		return runPolicy(args[1:], stdout, stderr)
 	case "help", "--help", "-h":
 		usage(stdout)
 		return 0
@@ -41,7 +40,9 @@ Usage:
   mcp-audit scan --path .
   mcp-audit scan --config ./mcp.json --format markdown --out report.md
   mcp-audit scan --path . --format sarif --out results.sarif --fail-on high
+  mcp-audit policy check --config ./mcp.json --policy ./policy.yaml
   mcp-audit probe --url http://localhost:3000/mcp
+  mcp-audit probe --stdio "node server.js" --allow-command-execution
 
 Global scan flags:
   --format markdown|json|sarif
@@ -49,5 +50,6 @@ Global scan flags:
   --fail-on critical|high|medium|low|none
   --policy <policy.yaml>
   --rules <ruleset.yaml>
+  --baseline <baseline.json>
   --quiet`)
 }

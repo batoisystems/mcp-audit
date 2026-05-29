@@ -1,6 +1,6 @@
 # Policy Files
 
-Policy files let teams set a default failure threshold and define expiring suppressions.
+Policy files let teams set a default failure threshold, define expiring suppressions, and enforce local requirements.
 
 ```yaml
 version: "1"
@@ -13,3 +13,29 @@ suppressions:
 ```
 
 Suppressions match by finding ID and target. Expired suppressions are ignored.
+
+Supported policy checks:
+
+- `blocked_tools`
+- `restricted_paths`
+- `require.auth_for_http`
+- `require.pinned_packages`
+- `require.tool_side_effect_labels`
+- `require.no_hardcoded_secrets`
+
+Use `mcp-audit policy check --path . --policy ./mcp-audit-policy.yaml` to evaluate only policy-defined requirements.
+
+Baseline files are JSON:
+
+```json
+{
+  "suppressions": [
+    {
+      "id": "MCP021",
+      "target": "local-dev-server",
+      "reason": "Accepted while migration is in progress.",
+      "expires": "2026-12-31"
+    }
+  ]
+}
+```

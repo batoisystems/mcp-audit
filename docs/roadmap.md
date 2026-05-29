@@ -13,9 +13,12 @@
 - Runtime stdio probes with explicit command-execution consent
 - Expanded policy requirements
 - Baseline files
+- Package and Docker Compose config detection
+- Input schema risk checks
 
 ## v0.3.0
 
 - SBOM metadata
 - Registry trust checks
 - VS Code extension prototype
+- Batoi Guard export format

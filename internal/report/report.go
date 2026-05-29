@@ -98,6 +98,14 @@ func WriteMarkdown(result Result, out io.Writer) error {
 	if err != nil {
 		return err
 	}
+	fmt.Fprint(out, "## Scan Target\n\n")
+	fmt.Fprintf(out, "- Path: `%s`\n", result.Target.Path)
+	fmt.Fprintf(out, "- Config files: %d\n", len(result.Target.Files))
+	fmt.Fprintf(out, "- Servers: %d\n", len(result.Target.Servers))
+	for _, file := range result.Target.Files {
+		fmt.Fprintf(out, "- File: `%s`\n", file)
+	}
+	fmt.Fprintln(out)
 	fmt.Fprint(out, "## Findings by Severity\n\n")
 	for _, severity := range []rules.Severity{rules.SeverityCritical, rules.SeverityHigh, rules.SeverityMedium, rules.SeverityLow, rules.SeverityInfo} {
 		fmt.Fprintf(out, "- %s: %d\n", severity, result.Summary.BySeverity[severity])
@@ -113,7 +121,29 @@ func WriteMarkdown(result Result, out io.Writer) error {
 		}
 		fmt.Fprintln(out)
 	}
-	fmt.Fprint(out, "## Auth and Transport Review\n\n")
+	fmt.Fprint(out, "## Resource Inventory\n\n")
+	hasResources := false
+	for _, server := range result.Target.Servers {
+		for _, resource := range server.Resources {
+			hasResources = true
+			fmt.Fprintf(out, "- `%s`: `%s` %s\n", server.Name, valueOr(resource.URI, resource.Name), resource.Description)
+		}
+	}
+	if !hasResources {
+		fmt.Fprintln(out, "No resources declared.")
+	}
+	fmt.Fprint(out, "\n## Prompt Inventory\n\n")
+	hasPrompts := false
+	for _, server := range result.Target.Servers {
+		for _, prompt := range server.Prompts {
+			hasPrompts = true
+			fmt.Fprintf(out, "- `%s`: `%s` %s\n", server.Name, prompt.Name, prompt.Description)
+		}
+	}
+	if !hasPrompts {
+		fmt.Fprintln(out, "No prompts declared.")
+	}
+	fmt.Fprint(out, "\n## Auth and Transport Review\n\n")
 	for _, server := range result.Target.Servers {
 		auth := server.Auth.Type
 		if auth == "" {
@@ -121,6 +151,12 @@ func WriteMarkdown(result Result, out io.Writer) error {
 		}
 		fmt.Fprintf(out, "- `%s`: transport `%s`, auth `%s`\n", server.Name, valueOr(server.Transport, "unknown"), auth)
 	}
+	fmt.Fprint(out, "\n## Prompt Injection Surface\n\n")
+	writeCategorySummary(out, result.Findings, "prompt-injection")
+	fmt.Fprint(out, "\n## Data Exfiltration Paths\n\n")
+	writeCategorySummary(out, result.Findings, "data-exfiltration")
+	fmt.Fprint(out, "\n## Supply Chain Notes\n\n")
+	writeCategorySummary(out, result.Findings, "supply-chain")
 	fmt.Fprint(out, "\n## Remediation Checklist\n\n")
 	seen := map[string]bool{}
 	for _, finding := range result.Findings {
@@ -146,6 +182,19 @@ func WriteMarkdown(result Result, out io.Writer) error {
 		fmt.Fprintln(out)
 	}
 	return nil
+}
+
+func writeCategorySummary(out io.Writer, findings []rules.Finding, category string) {
+	count := 0
+	for _, finding := range sortedFindings(findings) {
+		if finding.Category == category {
+			count++
+			fmt.Fprintf(out, "- `%s` %s on `%s`\n", finding.ID, finding.Title, finding.Target)
+		}
+	}
+	if count == 0 {
+		fmt.Fprintf(out, "No %s findings.\n", strings.ReplaceAll(category, "-", " "))
+	}
 }
 
 func WriteSARIF(result Result, out io.Writer) error {

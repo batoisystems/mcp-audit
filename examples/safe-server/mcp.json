@@ -1,0 +1,21 @@
+{
+  "mcpServers": {
+    "safe-docs": {
+      "command": "node",
+      "args": ["server.js"],
+      "tools": [
+        {
+          "name": "search_docs",
+          "description": "Search approved documentation",
+          "inputSchema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "query": { "type": "string", "maxLength": 200 }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -41,7 +41,8 @@ go run ./cmd/mcp-audit version
 mcp-audit scan --path .
 mcp-audit scan --config ./mcp.json --format markdown --out report.md
 mcp-audit scan --path . --format sarif --out results.sarif --fail-on high
-mcp-audit scan --path . --policy ./mcp-audit-policy.yaml --rules ./rules/custom.yaml
+mcp-audit scan --path . --policy ./mcp-audit-policy.yaml --baseline ./baseline.json --rules ./rules/custom.yaml
+mcp-audit policy check --path . --policy ./mcp-audit-policy.yaml
 mcp-audit probe --url http://localhost:3000/mcp
 ```
 
@@ -79,6 +80,22 @@ suppressions:
     expires: "2026-12-31"
 ```
 
+Policy checks also support blocked tools, restricted paths, and required controls:
+
+```yaml
+blocked_tools:
+  - run_shell
+restricted_paths:
+  - "~/.ssh"
+require:
+  auth_for_http: true
+  pinned_packages: true
+  tool_side_effect_labels: true
+  no_hardcoded_secrets: true
+```
+
+Use `--baseline baseline.json` to suppress known findings in CI while still reporting new findings.
+
 Use `--rules` to load additional YAML rules:
 
 ```yaml
@@ -98,7 +115,9 @@ rules:
 
 ## Runtime Probe
 
-`probe --url` sends a discovery-only JSON-RPC `tools/list` request to an HTTP MCP endpoint. It does not execute MCP tools. Stdio probing is intentionally disabled until explicit command-execution guardrails are added.
+`probe --url` sends a discovery-only JSON-RPC `initialize` request followed by `tools/list` to an HTTP MCP endpoint. It does not execute MCP tools.
+
+`probe --stdio` is also discovery-only, but it executes the local server command. It requires `--allow-command-execution`, runs with a timeout, avoids shell wrapping, and sends only `initialize` and `tools/list`.
 
 ## Supported MCP Clients and Configs
 
@@ -110,6 +129,16 @@ The MVP detects common local JSON configurations, including:
 - `mcp.json`
 - `.mcp.json`
 - generic JSON files containing `mcpServers`
+- `package.json` scripts that appear to launch MCP servers
+- Docker Compose services that appear to run MCP servers
+
+## Release Builds
+
+```bash
+make release-snapshot VERSION=v0.1.0
+```
+
+Release snapshots produce `.tar.gz` archives for Darwin and Linux on amd64 and arm64, plus SHA-256 checksums.
 
 ## Supported Checks
 

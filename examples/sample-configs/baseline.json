@@ -1,0 +1,10 @@
+{
+  "suppressions": [
+    {
+      "id": "MCP021",
+      "target": "unsafe-shell",
+      "reason": "Known sample finding used for baseline tests.",
+      "expires": "2026-12-31"
+    }
+  ]
+}

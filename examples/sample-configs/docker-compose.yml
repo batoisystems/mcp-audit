@@ -1,0 +1,6 @@
+services:
+  mcp-db:
+    image: example/mcp-db:latest
+    command: ["node", "mcp-db.js"]
+    environment:
+      DATABASE_URL: "postgres://audit:password@example.test:5432/audit"

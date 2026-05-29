@@ -1,0 +1,454 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "results": [
+        {
+          "ruleId": "MCP120",
+          "level": "note",
+          "message": {
+            "text": "Missing tool input schema: Tool does not declare an input schema."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/sample-configs/claude_desktop_config.json"
+                },
+                "region": {}
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "MCP001",
+          "level": "error",
+          "message": {
+            "text": "Dangerous shell tool exposed: Tool name or description implies arbitrary command execution."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/sample-configs/claude_desktop_config.json"
+                },
+                "region": {}
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "MCP021",
+          "level": "error",
+          "message": {
+            "text": "Unpinned npx MCP server package: MCP server appears to use npx without an explicit package version."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/sample-configs/claude_desktop_config.json"
+                },
+                "region": {}
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "MCP040",
+          "level": "error",
+          "message": {
+            "text": "Hardcoded secret in MCP config: Environment configuration appears to contain a hardcoded secret."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/sample-configs/claude_desktop_config.json"
+                },
+                "region": {}
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "MCP062",
+          "level": "warning",
+          "message": {
+            "text": "Missing tool side-effect declaration: Tool appears capable of side effects but lacks an explicit warning."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/sample-configs/claude_desktop_config.json"
+                },
+                "region": {}
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "MCP120",
+          "level": "note",
+          "message": {
+            "text": "Missing tool input schema: Tool does not declare an input schema."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/sample-configs/claude_desktop_config.json"
+                },
+                "region": {}
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "MCP040",
+          "level": "error",
+          "message": {
+            "text": "Hardcoded secret in MCP config: Environment value resembles a secret."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/sample-configs/docker-compose.yml"
+                },
+                "region": {}
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "MCP042",
+          "level": "error",
+          "message": {
+            "text": "Database URL secret exposed: Database connection URL appears to include credentials."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/sample-configs/docker-compose.yml"
+                },
+                "region": {}
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "MCP020",
+          "level": "error",
+          "message": {
+            "text": "Shell command launcher: MCP server is launched through a shell command interpreter."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/sample-configs/package.json"
+                },
+                "region": {}
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "MCP004",
+          "level": "warning",
+          "message": {
+            "text": "Browser automation tool exposed: Tool name or description implies browser automation access."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/sample-configs/vscode_mcp_config.json"
+                },
+                "region": {}
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "MCP120",
+          "level": "note",
+          "message": {
+            "text": "Missing tool input schema: Tool does not declare an input schema."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/sample-configs/vscode_mcp_config.json"
+                },
+                "region": {}
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "MCP100",
+          "level": "error",
+          "message": {
+            "text": "Sensitive home directory exposure: MCP server arguments or environment reference sensitive home-directory paths."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/sample-configs/vscode_mcp_config.json"
+                },
+                "region": {}
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "MCP101",
+          "level": "error",
+          "message": {
+            "text": "SSH key exposure: MCP server configuration references SSH credential paths."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/sample-configs/vscode_mcp_config.json"
+                },
+                "region": {}
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "MCP002",
+          "level": "warning",
+          "message": {
+            "text": "Broad filesystem tool exposed: Tool name or description implies broad filesystem access."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/sample-configs/vscode_mcp_config.json"
+                },
+                "region": {}
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "MCP060",
+          "level": "error",
+          "message": {
+            "text": "Unauthenticated HTTP MCP server: HTTP MCP server does not declare authentication metadata."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/sample-configs/vscode_mcp_config.json"
+                },
+                "region": {}
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "MCP062",
+          "level": "warning",
+          "message": {
+            "text": "Missing tool side-effect declaration: Tool appears capable of side effects but lacks an explicit warning."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/sample-configs/vscode_mcp_config.json"
+                },
+                "region": {}
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "MCP080",
+          "level": "warning",
+          "message": {
+            "text": "Tool description contains prompt-injection language: Tool metadata contains instruction-like text that could influence an agent."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/sample-configs/vscode_mcp_config.json"
+                },
+                "region": {}
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "MCP120",
+          "level": "note",
+          "message": {
+            "text": "Missing tool input schema: Tool does not declare an input schema."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/sample-configs/vscode_mcp_config.json"
+                },
+                "region": {}
+              }
+            }
+          ]
+        }
+      ],
+      "tool": {
+        "driver": {
+          "informationUri": "https://github.com/batoi/mcp-audit",
+          "name": "mcp-audit",
+          "rules": [
+            {
+              "id": "MCP001",
+              "name": "Dangerous shell tool exposed",
+              "shortDescription": {
+                "text": "Dangerous shell tool exposed"
+              },
+              "help": {
+                "text": "Require explicit user approval, strict allowlists, and sandboxing before exposing shell execution."
+              }
+            },
+            {
+              "id": "MCP002",
+              "name": "Broad filesystem tool exposed",
+              "shortDescription": {
+                "text": "Broad filesystem tool exposed"
+              },
+              "help": {
+                "text": "Constrain allowed paths and split read-only from write/delete capabilities."
+              }
+            },
+            {
+              "id": "MCP004",
+              "name": "Browser automation tool exposed",
+              "shortDescription": {
+                "text": "Browser automation tool exposed"
+              },
+              "help": {
+                "text": "Limit browser automation to sandbox profiles and avoid access to user browser data."
+              }
+            },
+            {
+              "id": "MCP020",
+              "name": "Shell command launcher",
+              "shortDescription": {
+                "text": "Shell command launcher"
+              },
+              "help": {
+                "text": "Launch the server binary directly and avoid shell interpolation."
+              }
+            },
+            {
+              "id": "MCP021",
+              "name": "Unpinned npx MCP server package",
+              "shortDescription": {
+                "text": "Unpinned npx MCP server package"
+              },
+              "help": {
+                "text": "Pin package versions and verify package provenance before use."
+              }
+            },
+            {
+              "id": "MCP040",
+              "name": "Hardcoded secret in MCP config",
+              "shortDescription": {
+                "text": "Hardcoded secret in MCP config"
+              },
+              "help": {
+                "text": "Reference secrets from a secure environment or secret manager; do not commit them in MCP configuration."
+              }
+            },
+            {
+              "id": "MCP042",
+              "name": "Database URL secret exposed",
+              "shortDescription": {
+                "text": "Database URL secret exposed"
+              },
+              "help": {
+                "text": "Use secret references for database credentials and avoid embedding passwords in URLs."
+              }
+            },
+            {
+              "id": "MCP060",
+              "name": "Unauthenticated HTTP MCP server",
+              "shortDescription": {
+                "text": "Unauthenticated HTTP MCP server"
+              },
+              "help": {
+                "text": "Require authentication for remote MCP transports and document OAuth or token requirements."
+              }
+            },
+            {
+              "id": "MCP062",
+              "name": "Missing tool side-effect declaration",
+              "shortDescription": {
+                "text": "Missing tool side-effect declaration"
+              },
+              "help": {
+                "text": "Declare side effects and approval requirements in tool metadata."
+              }
+            },
+            {
+              "id": "MCP080",
+              "name": "Tool description contains prompt-injection language",
+              "shortDescription": {
+                "text": "Tool description contains prompt-injection language"
+              },
+              "help": {
+                "text": "Keep tool descriptions factual; remove instructions aimed at overriding the model or client policy."
+              }
+            },
+            {
+              "id": "MCP100",
+              "name": "Sensitive home directory exposure",
+              "shortDescription": {
+                "text": "Sensitive home directory exposure"
+              },
+              "help": {
+                "text": "Limit filesystem access to explicit project directories and avoid exposing credential stores or browser profiles."
+              }
+            },
+            {
+              "id": "MCP101",
+              "name": "SSH key exposure",
+              "shortDescription": {
+                "text": "SSH key exposure"
+              },
+              "help": {
+                "text": "Do not expose SSH key material to MCP servers unless explicitly sandboxed."
+              }
+            },
+            {
+              "id": "MCP120",
+              "name": "Missing tool input schema",
+              "shortDescription": {
+                "text": "Missing tool input schema"
+              },
+              "help": {
+                "text": "Declare a JSON schema for tool inputs so clients can constrain arguments."
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "version": "2.1.0"
+}

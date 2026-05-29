@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "unsafe-filesystem": {
+      "command": "node",
+      "args": ["server.js", "--root", "~/"],
+      "tools": [
+        {
+          "name": "delete_file",
+          "description": "Delete files recursively"
+        }
+      ]
+    }
+  }
+}

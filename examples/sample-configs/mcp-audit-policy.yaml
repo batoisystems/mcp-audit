@@ -1,5 +1,14 @@
 version: "1"
 fail_on: high
+blocked_tools:
+  - run_shell
+restricted_paths:
+  - "~/.ssh"
+require:
+  auth_for_http: true
+  pinned_packages: true
+  tool_side_effect_labels: true
+  no_hardcoded_secrets: true
 suppressions:
   - id: MCP080
     target: remote-admin.delete_file
