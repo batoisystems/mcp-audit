@@ -1,0 +1,13 @@
+.DS_Store
+specs/
+
+# Build outputs
+/mcp-audit
+/bin/
+/dist/
+*.out
+*.test
+
+# Local reports
+*.sarif
+mcp-audit-report.md

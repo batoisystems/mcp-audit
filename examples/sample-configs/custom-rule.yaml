@@ -1,0 +1,14 @@
+rules:
+  - id: ORG001
+    title: Organization-specific browser tool
+    severity: medium
+    category: custom
+    target: tool.text
+    match:
+      any:
+        - field: tool.text
+          contains: browser
+        - field: tool.text
+          regex: "(?i)chrome|playwright"
+    message: "Custom policy detected a browser-capable tool."
+    remediation: "Review browser automation permissions before enabling this MCP server."

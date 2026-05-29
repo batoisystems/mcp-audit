@@ -1,0 +1,21 @@
+name: "mcp-audit"
+description: "Audit MCP server and client configurations"
+inputs:
+  path:
+    description: "Path to scan"
+    required: false
+    default: "."
+  fail-on:
+    description: "Severity threshold"
+    required: false
+    default: "high"
+  format:
+    description: "Output format"
+    required: false
+    default: "sarif"
+runs:
+  using: "composite"
+  steps:
+    - shell: bash
+      run: |
+        mcp-audit scan --path "${{ inputs.path }}" --format "${{ inputs.format }}" --out mcp-audit.sarif --fail-on "${{ inputs.fail-on }}"

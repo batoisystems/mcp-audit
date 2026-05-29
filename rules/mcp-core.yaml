@@ -1,0 +1,2 @@
+ruleset: mcp-core
+description: Core mcp-audit checks. YAML rule loading is planned after the built-in Go MVP.

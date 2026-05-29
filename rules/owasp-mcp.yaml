@@ -1,0 +1,2 @@
+ruleset: owasp-mcp
+description: Community-oriented MCP security checks. Placeholder for v0.2 rule loading.

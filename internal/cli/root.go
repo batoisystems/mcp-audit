@@ -1,0 +1,53 @@
+package cli
+
+import (
+	"fmt"
+	"io"
+
+	"github.com/batoi/mcp-audit/internal/app"
+)
+
+func Execute(args []string, stdout, stderr io.Writer) int {
+	if len(args) == 0 {
+		usage(stdout)
+		return 0
+	}
+	switch args[0] {
+	case "version", "--version", "-v":
+		fmt.Fprintf(stdout, "%s %s\n", app.Name, app.Version)
+		return 0
+	case "scan":
+		return runScan(args[1:], stdout, stderr)
+	case "probe":
+		return runProbe(args[1:], stdout, stderr)
+	case "policy":
+		fmt.Fprintln(stderr, "policy checks are planned for v0.2.0")
+		return 2
+	case "help", "--help", "-h":
+		usage(stdout)
+		return 0
+	default:
+		fmt.Fprintf(stderr, "unknown command %q\n", args[0])
+		usage(stderr)
+		return 2
+	}
+}
+
+func usage(out io.Writer) {
+	fmt.Fprintln(out, `mcp-audit audits Model Context Protocol servers and agent toolchains.
+
+Usage:
+  mcp-audit version
+  mcp-audit scan --path .
+  mcp-audit scan --config ./mcp.json --format markdown --out report.md
+  mcp-audit scan --path . --format sarif --out results.sarif --fail-on high
+  mcp-audit probe --url http://localhost:3000/mcp
+
+Global scan flags:
+  --format markdown|json|sarif
+  --out <file>
+  --fail-on critical|high|medium|low|none
+  --policy <policy.yaml>
+  --rules <ruleset.yaml>
+  --quiet`)
+}

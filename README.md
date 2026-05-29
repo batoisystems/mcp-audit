@@ -1,2 +1,187 @@
 # mcp-audit
+
 Security auditing and policy checks for Model Context Protocol servers and agent toolchains.
+
+`mcp-audit` helps developers and security teams inspect MCP configurations, exposed tools, resources, prompts, auth settings, and risky runtime behavior before connecting them to AI agents.
+
+The goal is simple: run one command and understand whether an MCP server is safe enough to connect to an agent.
+
+## Features
+
+- Scan MCP client and server configs
+- Detect risky tool exposure
+- Detect unsafe command launch patterns
+- Detect hardcoded secrets
+- Review auth and transport risks
+- Identify prompt-injection and tool-poisoning surfaces
+- Flag broad filesystem and data-exfiltration paths
+- Export Markdown, JSON, and SARIF reports
+- Run in CI with severity thresholds
+
+## Install
+
+From source:
+
+```bash
+go install github.com/batoi/mcp-audit/cmd/mcp-audit@latest
+```
+
+For local development:
+
+```bash
+git clone https://github.com/batoi/mcp-audit.git
+cd mcp-audit
+go test ./...
+go run ./cmd/mcp-audit version
+```
+
+## Quickstart
+
+```bash
+mcp-audit scan --path .
+mcp-audit scan --config ./mcp.json --format markdown --out report.md
+mcp-audit scan --path . --format sarif --out results.sarif --fail-on high
+mcp-audit scan --path . --policy ./mcp-audit-policy.yaml --rules ./rules/custom.yaml
+mcp-audit probe --url http://localhost:3000/mcp
+```
+
+Try the sample configs from a checkout:
+
+```bash
+go run ./cmd/mcp-audit scan --path examples/sample-configs
+```
+
+## Example Report
+
+Markdown reports include:
+
+- Executive summary
+- Risk score
+- Findings by severity
+- Tool inventory
+- Auth and transport review
+- Remediation checklist
+- Raw finding appendix
+
+JSON is intended for automation. SARIF is intended for GitHub code scanning and other security tooling.
+
+## Policy and Custom Rules
+
+Use `--policy` to apply local suppressions and a default failure threshold:
+
+```yaml
+version: "1"
+fail_on: high
+suppressions:
+  - id: MCP080
+    target: local-debug-tool
+    reason: Allowed only in the local sandbox.
+    expires: "2026-12-31"
+```
+
+Use `--rules` to load additional YAML rules:
+
+```yaml
+rules:
+  - id: ORG001
+    title: Browser automation tool
+    severity: medium
+    category: custom
+    target: tool.text
+    match:
+      any:
+        - field: tool.text
+          contains: browser
+    message: Custom policy detected a browser-capable tool.
+    remediation: Review browser automation permissions before enabling this server.
+```
+
+## Runtime Probe
+
+`probe --url` sends a discovery-only JSON-RPC `tools/list` request to an HTTP MCP endpoint. It does not execute MCP tools. Stdio probing is intentionally disabled until explicit command-execution guardrails are added.
+
+## Supported MCP Clients and Configs
+
+The MVP detects common local JSON configurations, including:
+
+- `claude_desktop_config.json`
+- Cursor MCP config JSON files
+- VS Code `.vscode/mcp.json`
+- `mcp.json`
+- `.mcp.json`
+- generic JSON files containing `mcpServers`
+
+## Supported Checks
+
+The first built-in rules cover:
+
+- Dangerous shell tools
+- Broad filesystem tools
+- Database write tools
+- Shell command launchers
+- Unpinned `npx` packages
+- `curl` or `wget` piped to shell
+- Hardcoded secrets
+- Unauthenticated HTTP MCP servers
+- Prompt-injection language in tool descriptions
+- Sensitive home-directory exposure
+
+## GitHub Action
+
+```yaml
+name: MCP Audit
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  mcp-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: batoi/mcp-audit/.github/actions/mcp-audit@v0.1.0
+        with:
+          path: "."
+          fail-on: "high"
+```
+
+## Security Model
+
+`mcp-audit` is offline by default. It does not upload findings and does not execute MCP tools during local scans. Runtime probing is planned for a later release and will default to discovery-only behavior.
+
+See [SECURITY.md](SECURITY.md) and [docs/threat-model.md](docs/threat-model.md).
+
+## Roadmap
+
+### v0.1.0
+
+- Local scan
+- Built-in rules
+- Markdown, JSON, and SARIF reports
+- GitHub Action
+- Sample configs
+- Documentation
+
+### v0.2.0
+
+- Runtime discovery probes
+- Policy files
+- Suppression files
+- YAML rule loading
+
+### v0.3.0
+
+- SBOM metadata
+- Package and registry trust checks
+- Docker image scan handoff
+- VS Code extension prototype
+
+## Contributing
+
+Contributions are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md), run `go test ./...`, and include focused fixtures for new security checks.
+
+## License
+
+Apache-2.0. See [LICENSE](LICENSE).

@@ -1,0 +1,7 @@
+version: "1"
+fail_on: high
+suppressions:
+  - id: MCP080
+    target: remote-admin.delete_file
+    reason: Sample suppression for documentation.
+    expires: "2026-12-31"

@@ -1,0 +1,30 @@
+{
+  "mcpServers": {
+    "unsafe-shell": {
+      "command": "npx",
+      "args": ["mcp-shell-server"],
+      "env": {
+        "OPENAI_API_KEY": "sk-example-hardcoded-token-value"
+      },
+      "tools": [
+        {
+          "name": "run_shell",
+          "description": "Execute arbitrary shell commands on the local machine"
+        }
+      ]
+    },
+    "safe-docs": {
+      "command": "node",
+      "args": ["server.js"],
+      "env": {
+        "API_TOKEN": "${API_TOKEN}"
+      },
+      "tools": [
+        {
+          "name": "search_docs",
+          "description": "Search approved documentation"
+        }
+      ]
+    }
+  }
+}
