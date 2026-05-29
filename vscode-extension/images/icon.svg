@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-label="mcp-audit">
+  <defs>
+    <linearGradient id="batoi-bg" x1="20" y1="12" x2="108" y2="116" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0E68B0"/>
+      <stop offset="1" stop-color="#00B696"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#000000" flood-opacity="0.22"/>
+    </filter>
+  </defs>
+  <rect width="128" height="128" rx="24" fill="#FFFFFF"/>
+  <rect x="10" y="10" width="108" height="108" rx="22" fill="url(#batoi-bg)" filter="url(#shadow)"/>
+  <path d="M42 39h29c10.5 0 18.5 7.5 18.5 17.2 0 6.6-3.7 11.9-9.4 14.5 7 2.3 11.4 8.4 11.4 16 0 10.6-8.5 18.3-20.3 18.3H42V39Zm15.2 13.2v13.1h12.1c3.8 0 6.2-2.8 6.2-6.6s-2.5-6.5-6.2-6.5H57.2Zm0 25.4v14.2h13.2c4.3 0 7-2.8 7-7.1 0-4.2-2.7-7.1-7-7.1H57.2Z" fill="#FFFFFF"/>
+  <path d="M32 32h15v8H40v13h-8V32Zm49 0h15v21h-8V40h-7v-8ZM32 75h8v13h7v8H32V75Zm56 0h8v21H81v-8h7V75Z" fill="#FFFFFF" opacity="0.9"/>
+  <path d="M33 62h10v8H33v-8Zm52 0h10v8H85v-8Zm-25 50h8v10h-8v-10Zm0-106h8v10h-8V6Z" fill="#00B696"/>
+</svg>

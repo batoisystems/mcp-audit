@@ -1,9 +1,10 @@
 {
   "name": "mcp-audit-vscode",
   "displayName": "mcp-audit",
-  "description": "Run mcp-audit scans from VS Code.",
-  "version": "0.2.0",
+  "description": "Audit Model Context Protocol configurations from VS Code.",
+  "version": "0.2.1",
   "publisher": "batoisystems",
+  "icon": "images/icon.png",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
@@ -18,16 +19,23 @@
     "vscode": "^1.90.0"
   },
   "categories": [
-    "Other",
-    "Linters"
+    "Linters",
+    "Other"
   ],
   "keywords": [
     "mcp",
     "model-context-protocol",
     "security",
     "audit",
-    "sarif"
+    "sarif",
+    "devsecops",
+    "compliance",
+    "batoi"
   ],
+  "galleryBanner": {
+    "color": "#0E68B0",
+    "theme": "dark"
+  },
   "activationEvents": [
     "onCommand:mcpAudit.scanWorkspace"
   ],
