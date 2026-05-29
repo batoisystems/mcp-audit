@@ -13,7 +13,7 @@ import (
 )
 
 func TestMarkdownGolden(t *testing.T) {
-	t.Chdir("../..")
+	chdir(t, "../..")
 	target, err := config.LoadConfig("examples/sample-configs")
 	if err != nil {
 		t.Fatal(err)
@@ -33,7 +33,7 @@ func TestMarkdownGolden(t *testing.T) {
 }
 
 func TestJSONGoldenAndRedaction(t *testing.T) {
-	t.Chdir("../..")
+	chdir(t, "../..")
 	target, err := config.LoadConfig("examples/sample-configs")
 	if err != nil {
 		t.Fatal(err)
@@ -54,7 +54,7 @@ func TestJSONGoldenAndRedaction(t *testing.T) {
 }
 
 func TestSARIFGoldenAndRedaction(t *testing.T) {
-	t.Chdir("../..")
+	chdir(t, "../..")
 	target, err := config.LoadConfig("examples/sample-configs")
 	if err != nil {
 		t.Fatal(err)
@@ -75,7 +75,7 @@ func TestSARIFGoldenAndRedaction(t *testing.T) {
 }
 
 func TestGuardExportAndRedaction(t *testing.T) {
-	t.Chdir("../..")
+	chdir(t, "../..")
 	target, err := config.LoadConfig("examples/sample-configs")
 	if err != nil {
 		t.Fatal(err)
@@ -91,6 +91,22 @@ func TestGuardExportAndRedaction(t *testing.T) {
 			t.Fatalf("expected %q in Guard export: %s", expected, out.String())
 		}
 	}
+}
+
+func chdir(t *testing.T, dir string) {
+	t.Helper()
+	wd, err := os.Getwd()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Chdir(dir); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		if err := os.Chdir(wd); err != nil {
+			t.Fatal(err)
+		}
+	})
 }
 
 func TestResultRedactsEvidenceAndNonEnvTargetFields(t *testing.T) {

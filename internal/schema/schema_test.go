@@ -41,7 +41,7 @@ func TestSchemaFilesAreValidJSON(t *testing.T) {
 }
 
 func TestGeneratedArtifactsMatchSchemaContracts(t *testing.T) {
-	t.Chdir("../..")
+	chdir(t, "../..")
 	target, err := config.LoadConfig("examples/sample-configs")
 	if err != nil {
 		t.Fatal(err)
@@ -60,6 +60,22 @@ func TestGeneratedArtifactsMatchSchemaContracts(t *testing.T) {
 	assertObjectKeys(t, out.Bytes(), "bomFormat", "specVersion", "metadata", "components")
 	assertSBOMSchemaVersionProperty(t, out.Bytes())
 	assertLegacyReportFixtureStillReadable(t)
+}
+
+func chdir(t *testing.T, dir string) {
+	t.Helper()
+	wd, err := os.Getwd()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Chdir(dir); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		if err := os.Chdir(wd); err != nil {
+			t.Fatal(err)
+		}
+	})
 }
 
 func encodeReport(t *testing.T, format string, result report.Result) []byte {
