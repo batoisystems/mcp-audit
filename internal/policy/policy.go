@@ -5,9 +5,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/batoi/mcp-audit/internal/mcp"
-	"github.com/batoi/mcp-audit/internal/rules"
-	"github.com/batoi/mcp-audit/internal/util"
+	"github.com/batoisystems/mcp-audit/internal/mcp"
+	"github.com/batoisystems/mcp-audit/internal/rules"
+	"github.com/batoisystems/mcp-audit/internal/util"
 	"gopkg.in/yaml.v3"
 )
 

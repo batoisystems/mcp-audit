@@ -1,4 +1,4 @@
-module github.com/batoi/mcp-audit
+module github.com/batoisystems/mcp-audit
 
 go 1.22
 

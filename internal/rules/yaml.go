@@ -6,7 +6,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/batoi/mcp-audit/internal/mcp"
+	"github.com/batoisystems/mcp-audit/internal/mcp"
 	"gopkg.in/yaml.v3"
 )
 

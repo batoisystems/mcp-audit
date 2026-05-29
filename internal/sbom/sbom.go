@@ -12,7 +12,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/batoi/mcp-audit/internal/app"
+	"github.com/batoisystems/mcp-audit/internal/app"
 	"gopkg.in/yaml.v3"
 )
 

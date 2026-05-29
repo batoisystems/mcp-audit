@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/batoi/mcp-audit/schemas/guard-export.schema.json",
+  "$id": "https://github.com/batoisystems/mcp-audit/schemas/guard-export.schema.json",
   "title": "mcp-audit Batoi Guard export",
   "type": "object",
   "required": ["schema_version", "tool", "generated_at", "asset", "summary", "evidence"],

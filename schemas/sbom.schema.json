@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/batoi/mcp-audit/schemas/sbom.schema.json",
+  "$id": "https://github.com/batoisystems/mcp-audit/schemas/sbom.schema.json",
   "title": "mcp-audit CycloneDX SBOM subset",
   "type": "object",
   "required": ["bomFormat", "specVersion", "version", "metadata", "components"],

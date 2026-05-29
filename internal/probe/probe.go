@@ -14,7 +14,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/batoi/mcp-audit/internal/mcp"
+	"github.com/batoisystems/mcp-audit/internal/mcp"
 )
 
 type Result struct {

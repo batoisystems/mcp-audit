@@ -312,7 +312,7 @@
       ],
       "tool": {
         "driver": {
-          "informationUri": "https://github.com/batoi/mcp-audit",
+          "informationUri": "https://github.com/batoisystems/mcp-audit",
           "name": "mcp-audit",
           "rules": [
             {

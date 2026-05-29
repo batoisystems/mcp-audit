@@ -27,13 +27,13 @@ The goal is simple: run one command and understand whether an MCP server is safe
 From source:
 
 ```bash
-go install github.com/batoi/mcp-audit/cmd/mcp-audit@latest
+go install github.com/batoisystems/mcp-audit/cmd/mcp-audit@latest
 ```
 
 For local development:
 
 ```bash
-git clone https://github.com/batoi/mcp-audit.git
+git clone https://github.com/batoisystems/mcp-audit.git
 cd mcp-audit
 go test ./...
 go run ./cmd/mcp-audit version
@@ -175,9 +175,15 @@ MCP_AUDIT_SIGNING_KEY=/path/to/private.pem make release-snapshot VERSION=v0.3.0
 
 See [docs/release-signing.md](docs/release-signing.md).
 
-## VS Code Extension Prototype
+## VS Code Extension
 
-A minimal VS Code extension prototype lives in `vscode-extension/`. It contributes `mcp-audit: Scan Workspace` and opens a Markdown scan report in an editor tab.
+The VS Code extension is available on the Visual Studio Marketplace:
+
+```bash
+ext install batoisystems.mcp-audit-vscode
+```
+
+It contributes `mcp-audit: Scan Workspace`, runs the CLI against the current workspace, and opens a Markdown scan report in an editor tab.
 
 Package it locally:
 
@@ -186,7 +192,7 @@ cd vscode-extension
 npx @vscode/vsce package --out dist/mcp-audit-vscode.vsix
 ```
 
-Before public Marketplace submission, confirm the publisher ID, add final icon/screenshots, install the VSIX manually, and consider publishing as a pre-release first. See [docs/vscode-extension.md](docs/vscode-extension.md).
+See [docs/vscode-extension.md](docs/vscode-extension.md).
 
 ## Supported Checks
 
@@ -224,7 +230,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: batoi/mcp-audit/.github/actions/mcp-audit@v0.1.0
+      - uses: batoisystems/mcp-audit/.github/actions/mcp-audit@v0.1.0
         with:
           path: "."
           fail-on: "high"
@@ -248,7 +254,7 @@ See [SECURITY.md](SECURITY.md) and [docs/threat-model.md](docs/threat-model.md).
 
 ### v0.3.0
 
-- Complete: SBOM and provenance metadata, registry trust checks, Docker image handoff metadata, Guard export, VS Code extension prototype, hardening schemas, signed-release support, packaged VSIX verification
+- Complete: SBOM and provenance metadata, registry trust checks, Docker image handoff metadata, Guard export, VS Code extension, hardening schemas, signed-release support, packaged VSIX verification
 
 ## Contributing
 

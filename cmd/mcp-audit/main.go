@@ -3,7 +3,7 @@ package main
 import (
 	"os"
 
-	"github.com/batoi/mcp-audit/internal/cli"
+	"github.com/batoisystems/mcp-audit/internal/cli"
 )
 
 func main() {

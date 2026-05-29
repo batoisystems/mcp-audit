@@ -5,7 +5,7 @@ import (
 	"os"
 	"time"
 
-	"github.com/batoi/mcp-audit/internal/rules"
+	"github.com/batoisystems/mcp-audit/internal/rules"
 )
 
 type Baseline struct {

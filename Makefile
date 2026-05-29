@@ -1,7 +1,7 @@
 BINARY := mcp-audit
 VERSION ?= dev
 DIST := dist
-LDFLAGS := -s -w -X github.com/batoi/mcp-audit/internal/app.Version=$(VERSION)
+LDFLAGS := -s -w -X github.com/batoisystems/mcp-audit/internal/app.Version=$(VERSION)
 
 .PHONY: test fmt build clean release-snapshot
 

@@ -7,9 +7,9 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/batoi/mcp-audit/internal/mcp"
-	"github.com/batoi/mcp-audit/internal/rules"
-	"github.com/batoi/mcp-audit/internal/util"
+	"github.com/batoisystems/mcp-audit/internal/mcp"
+	"github.com/batoisystems/mcp-audit/internal/rules"
+	"github.com/batoisystems/mcp-audit/internal/util"
 )
 
 type Result struct {
@@ -266,7 +266,7 @@ func WriteSARIF(result Result, out io.Writer) error {
 		"version": "2.1.0",
 		"$schema": "https://json.schemastore.org/sarif-2.1.0.json",
 		"runs": []any{map[string]any{
-			"tool":    map[string]any{"driver": map[string]any{"name": "mcp-audit", "informationUri": "https://github.com/batoi/mcp-audit", "rules": sarifRules}},
+			"tool":    map[string]any{"driver": map[string]any{"name": "mcp-audit", "informationUri": "https://github.com/batoisystems/mcp-audit", "rules": sarifRules}},
 			"results": results,
 		}},
 	}

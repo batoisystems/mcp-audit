@@ -1,6 +1,8 @@
-# mcp-audit VS Code Extension Prototype
+# mcp-audit VS Code Extension
 
-This prototype adds the `mcp-audit: Scan Workspace` command.
+Run `mcp-audit` scans from Visual Studio Code.
+
+The extension adds the `mcp-audit: Scan Workspace` command.
 
 It expects the `mcp-audit` CLI to be available on `PATH`, or configured with:
 
@@ -18,10 +20,16 @@ mcp-audit scan --path <workspace> --format markdown --fail-on <setting>
 
 The Markdown report opens in a temporary editor tab.
 
+## Install
+
+Install from the Visual Studio Marketplace:
+
+```bash
+ext install batoisystems.mcp-audit-vscode
+```
+
 ## Package Locally
 
 ```bash
 npx @vscode/vsce package --out dist/mcp-audit-vscode.vsix
 ```
-
-Before Marketplace publishing, confirm the `publisher` field matches the real Visual Studio Marketplace publisher ID.

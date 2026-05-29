@@ -8,10 +8,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/batoi/mcp-audit/internal/config"
-	"github.com/batoi/mcp-audit/internal/policy"
-	"github.com/batoi/mcp-audit/internal/report"
-	"github.com/batoi/mcp-audit/internal/rules"
+	"github.com/batoisystems/mcp-audit/internal/config"
+	"github.com/batoisystems/mcp-audit/internal/policy"
+	"github.com/batoisystems/mcp-audit/internal/report"
+	"github.com/batoisystems/mcp-audit/internal/rules"
 )
 
 func runPolicy(args []string, stdout, stderr io.Writer) int {

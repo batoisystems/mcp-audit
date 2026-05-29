@@ -5,8 +5,8 @@ import (
 	"io"
 	"time"
 
-	"github.com/batoi/mcp-audit/internal/app"
-	"github.com/batoi/mcp-audit/internal/rules"
+	"github.com/batoisystems/mcp-audit/internal/app"
+	"github.com/batoisystems/mcp-audit/internal/rules"
 )
 
 type GuardExport struct {

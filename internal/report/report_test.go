@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/batoi/mcp-audit/internal/config"
-	"github.com/batoi/mcp-audit/internal/rules"
+	"github.com/batoisystems/mcp-audit/internal/config"
+	"github.com/batoisystems/mcp-audit/internal/rules"
 )
 
 func TestMarkdownGolden(t *testing.T) {

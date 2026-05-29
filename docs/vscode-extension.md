@@ -1,6 +1,6 @@
-# VS Code Extension Prototype
+# VS Code Extension
 
-The prototype extension lives in `vscode-extension/`.
+The VS Code extension lives in `vscode-extension/` and is published as `batoisystems.mcp-audit-vscode`.
 
 It contributes one command:
 
@@ -14,3 +14,9 @@ Settings:
 - `mcpAudit.failOn`: severity threshold
 
 The command runs the CLI against the first workspace folder and opens a Markdown report in a temporary editor tab.
+
+Marketplace install command:
+
+```bash
+ext install batoisystems.mcp-audit-vscode
+```

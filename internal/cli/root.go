@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/batoi/mcp-audit/internal/app"
+	"github.com/batoisystems/mcp-audit/internal/app"
 )
 
 func Execute(args []string, stdout, stderr io.Writer) int {

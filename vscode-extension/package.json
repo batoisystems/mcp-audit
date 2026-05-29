@@ -2,17 +2,17 @@
   "name": "mcp-audit-vscode",
   "displayName": "mcp-audit",
   "description": "Run mcp-audit scans from VS Code.",
-  "version": "0.1.0",
-  "publisher": "batoi",
+  "version": "0.1.1",
+  "publisher": "batoisystems",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "https://github.com/batoi/mcp-audit.git",
+    "url": "https://github.com/batoisystems/mcp-audit.git",
     "directory": "vscode-extension"
   },
-  "homepage": "https://github.com/batoi/mcp-audit",
+  "homepage": "https://github.com/batoisystems/mcp-audit",
   "bugs": {
-    "url": "https://github.com/batoi/mcp-audit/issues"
+    "url": "https://github.com/batoisystems/mcp-audit/issues"
   },
   "engines": {
     "vscode": "^1.90.0"

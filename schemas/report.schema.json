@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/batoi/mcp-audit/schemas/report.schema.json",
+  "$id": "https://github.com/batoisystems/mcp-audit/schemas/report.schema.json",
   "title": "mcp-audit JSON report",
   "type": "object",
   "required": ["target", "findings", "summary", "tool_count", "resource_count", "prompt_count"],

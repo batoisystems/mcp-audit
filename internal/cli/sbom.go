@@ -7,7 +7,7 @@ import (
 	"os"
 	"time"
 
-	"github.com/batoi/mcp-audit/internal/sbom"
+	"github.com/batoisystems/mcp-audit/internal/sbom"
 )
 
 func runSBOM(args []string, stdout, stderr io.Writer) int {

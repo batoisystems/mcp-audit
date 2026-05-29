@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/batoi/mcp-audit/internal/rules"
+	"github.com/batoisystems/mcp-audit/internal/rules"
 )
 
 func TestApplySuppressions(t *testing.T) {

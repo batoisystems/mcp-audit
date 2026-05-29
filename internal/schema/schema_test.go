@@ -8,10 +8,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/batoi/mcp-audit/internal/config"
-	"github.com/batoi/mcp-audit/internal/report"
-	"github.com/batoi/mcp-audit/internal/rules"
-	"github.com/batoi/mcp-audit/internal/sbom"
+	"github.com/batoisystems/mcp-audit/internal/config"
+	"github.com/batoisystems/mcp-audit/internal/report"
+	"github.com/batoisystems/mcp-audit/internal/rules"
+	"github.com/batoisystems/mcp-audit/internal/sbom"
 )
 
 func TestSchemaFilesAreValidJSON(t *testing.T) {

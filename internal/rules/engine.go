@@ -3,7 +3,7 @@ package rules
 import (
 	"fmt"
 
-	"github.com/batoi/mcp-audit/internal/mcp"
+	"github.com/batoisystems/mcp-audit/internal/mcp"
 )
 
 type Engine struct {

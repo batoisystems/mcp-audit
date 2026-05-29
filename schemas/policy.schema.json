@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/batoi/mcp-audit/schemas/policy.schema.json",
+  "$id": "https://github.com/batoisystems/mcp-audit/schemas/policy.schema.json",
   "title": "mcp-audit policy",
   "type": "object",
   "properties": {

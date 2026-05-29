@@ -8,7 +8,7 @@ import (
 	"io"
 	"time"
 
-	"github.com/batoi/mcp-audit/internal/probe"
+	"github.com/batoisystems/mcp-audit/internal/probe"
 )
 
 func runProbe(args []string, stdout, stderr io.Writer) int {
