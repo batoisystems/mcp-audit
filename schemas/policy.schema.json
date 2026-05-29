@@ -1,6 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/batoisystems/mcp-audit/schemas/policy.schema.json",
+  "$id": "https://github.com/batoisystems/mcp-audit/schemas/v1/policy.schema.json",
+  "x-mcp-audit-schema-version": "mcp-audit.policy.v1",
+  "x-mcp-audit-compatibility": "v1 schemas permit additive optional properties; removing or retyping documented properties requires a new major schema version.",
   "title": "mcp-audit policy",
   "type": "object",
   "properties": {

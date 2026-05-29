@@ -12,4 +12,6 @@ The generator currently reads:
 - `package.json` dependencies, dev dependencies, and optional dependencies
 - Docker Compose service images
 
-SBOM metadata includes the `mcp-audit` version, source path, generated timestamp, and Git commit when available. Docker image components include source-file and compose-service properties so downstream image scanners can pick them up.
+SBOM metadata includes the `mcp-audit` version, schema marker, source path, generated timestamp, and Git commit when available.
+
+Component provenance properties include source file, ecosystem, lockfile when present, pinned-version status, and dependency scope where it can be inferred offline. Docker image components also include compose-service and raw image properties so downstream image scanners can pick them up.

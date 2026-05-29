@@ -17,4 +17,16 @@ This writes:
 - `dist/checksums.txt`
 - `dist/checksums.txt.sig`
 
-The GitHub release workflow includes a hook for a signing key secret. A production release process should store the key material in a secure signing system or replace this hook with keyless signing.
+The GitHub release workflow signs release archives and `checksums.txt` with cosign keyless signing through GitHub OIDC. It writes `.bundle` files next to each signed artifact.
+
+Verify a keyless signature with:
+
+```bash
+cosign verify-blob \
+  --bundle dist/mcp-audit_v0.4.0_linux_amd64.tar.gz.bundle \
+  --certificate-identity-regexp "https://github.com/batoisystems/mcp-audit/.github/workflows/release.yml@refs/tags/v.*" \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+  dist/mcp-audit_v0.4.0_linux_amd64.tar.gz
+```
+
+Private-key signing remains available as a local fallback for environments that cannot use GitHub OIDC.

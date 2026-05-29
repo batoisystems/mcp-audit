@@ -111,7 +111,7 @@ require:
 
 Use `--baseline baseline.json` to suppress known findings in CI while still reporting new findings.
 
-Schemas for reports, policies, baselines, Guard exports, and SBOMs are published under `schemas/`.
+Schemas for reports, policies, baselines, Guard exports, and SBOMs are published under `schemas/`. See [docs/schema-compatibility.md](docs/schema-compatibility.md) for the v1 compatibility policy.
 
 ## SBOM and Provenance
 
@@ -122,6 +122,8 @@ mcp-audit sbom --path . --out sbom.cdx.json
 ```
 
 The SBOM includes Go module requirements, npm dependencies, Docker Compose images, tool metadata, source path, Git commit when available, and Docker image properties that downstream image scanners can consume.
+
+SBOM provenance includes schema markers, source files, lockfile evidence when present, ecosystem labels, pinned-version status, and dependency scope where it can be inferred offline.
 
 Use `--rules` to load additional YAML rules:
 
@@ -142,9 +144,9 @@ rules:
 
 ## Runtime Probe
 
-`probe --url` sends a discovery-only JSON-RPC `initialize` request followed by `tools/list` to an HTTP MCP endpoint. It does not execute MCP tools.
+`probe --url` sends a discovery-only JSON-RPC `initialize` request followed by paginated `tools/list` discovery to an HTTP MCP endpoint. It also attempts optional `resources/list` and `prompts/list` discovery when supported. It does not execute MCP tools.
 
-`probe --stdio` is also discovery-only, but it executes the local server command. It requires `--allow-command-execution`, runs with a timeout, avoids shell wrapping, and sends only `initialize` and `tools/list`.
+`probe --stdio` is also discovery-only, but it executes the local server command. It requires `--allow-command-execution`, runs with a timeout, avoids shell wrapping, and sends only initialization and discovery requests.
 
 ## Supported MCP Clients and Configs
 
@@ -167,7 +169,7 @@ make release-snapshot VERSION=v0.3.0
 
 Release snapshots produce `.tar.gz` archives for Darwin and Linux on amd64 and arm64, plus SHA-256 checksums.
 
-Optional checksum signing is supported:
+Release workflow signing uses cosign keyless signing through GitHub OIDC. Optional local checksum signing is also supported:
 
 ```bash
 MCP_AUDIT_SIGNING_KEY=/path/to/private.pem make release-snapshot VERSION=v0.3.0
@@ -183,7 +185,7 @@ The VS Code extension is available on the Visual Studio Marketplace:
 ext install batoisystems.mcp-audit-vscode
 ```
 
-It contributes `mcp-audit: Scan Workspace`, runs the CLI against the current workspace, and opens a Markdown scan report in an editor tab.
+It contributes `mcp-audit: Scan Workspace`, runs the CLI against the current workspace, opens a Markdown scan report in an editor tab, and publishes findings to the VS Code Problems panel.
 
 Package it locally:
 
@@ -255,6 +257,14 @@ See [SECURITY.md](SECURITY.md) and [docs/threat-model.md](docs/threat-model.md).
 ### v0.3.0
 
 - Complete: SBOM and provenance metadata, registry trust checks, Docker image handoff metadata, Guard export, VS Code extension, hardening schemas, signed-release support, packaged VSIX verification
+
+### v0.4.0
+
+- Complete: stable v1 schema compatibility policy, keyless release signing workflow, broader MCP compatibility fixtures, richer offline package provenance, registry trust fixtures, and VS Code diagnostics integration
+
+### Future
+
+- Planned: package age indicators from trusted registry metadata and continued MCP protocol compatibility expansion
 
 ## Contributing
 

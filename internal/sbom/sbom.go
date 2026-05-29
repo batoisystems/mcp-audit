@@ -66,7 +66,7 @@ func Generate(path string, now time.Time) (BOM, error) {
 			Timestamp:  now.UTC().Format(time.RFC3339),
 			Tools:      []Tool{{Vendor: "mcp-audit", Name: app.Name, Version: app.Version}},
 			Component:  Component{Type: "application", Name: filepath.Base(root)},
-			Properties: []Property{{Name: "mcp-audit:source_path", Value: root}},
+			Properties: []Property{{Name: "mcp-audit:schema_version", Value: "mcp-audit.sbom.v1"}, {Name: "mcp-audit:source_path", Value: root}},
 		},
 	}
 	if commit := gitCommit(root); commit != "" {
@@ -137,6 +137,7 @@ func componentsFromGoMod(path string) ([]Component, error) {
 	}
 	defer file.Close()
 	var components []Component
+	lockFile := filepath.Join(filepath.Dir(path), "go.sum")
 	inRequireBlock := false
 	scanner := bufio.NewScanner(file)
 	for scanner.Scan() {
@@ -161,12 +162,16 @@ func componentsFromGoMod(path string) ([]Component, error) {
 		if len(fields) < 2 {
 			continue
 		}
+		scope := "direct"
+		if strings.Contains(line, "// indirect") {
+			scope = "transitive"
+		}
 		components = append(components, Component{
 			Type:       "library",
 			Name:       fields[0],
 			Version:    fields[1],
 			PackageURL: "pkg:golang/" + fields[0] + "@" + fields[1],
-			Properties: []Property{{Name: "mcp-audit:source_file", Value: path}},
+			Properties: append(provenanceProperties(path, lockFile, "go", fields[1]), Property{Name: "mcp-audit:dependency_scope", Value: scope}),
 		})
 	}
 	return components, scanner.Err()
@@ -182,19 +187,21 @@ func componentsFromPackageJSON(path string) ([]Component, error) {
 		return nil, err
 	}
 	var components []Component
+	lockFile := npmLockFile(filepath.Dir(path))
 	for _, section := range []string{"dependencies", "devDependencies", "optionalDependencies"} {
 		deps, ok := root[section].(map[string]any)
 		if !ok {
 			continue
 		}
 		for name, version := range deps {
-			versionText := strings.TrimPrefix(strings.TrimPrefix(strings.TrimPrefix(strings.TrimPrefix(strings.TrimSpace(toString(version)), "^"), "~"), ">="), "=")
+			rawVersion := strings.TrimSpace(toString(version))
+			versionText := strings.TrimPrefix(strings.TrimPrefix(strings.TrimPrefix(strings.TrimPrefix(rawVersion, "^"), "~"), ">="), "=")
 			components = append(components, Component{
 				Type:       "library",
 				Name:       name,
 				Version:    versionText,
 				PackageURL: "pkg:npm/" + name + "@" + versionText,
-				Properties: []Property{{Name: "mcp-audit:source_file", Value: path}, {Name: "mcp-audit:npm_section", Value: section}},
+				Properties: append(provenanceProperties(path, lockFile, "npm", rawVersion), Property{Name: "mcp-audit:npm_section", Value: section}, Property{Name: "mcp-audit:dependency_scope", Value: npmDependencyScope(section)}),
 			})
 		}
 	}
@@ -230,10 +237,52 @@ func componentsFromCompose(path string) ([]Component, error) {
 			Name:       name,
 			Version:    version,
 			PackageURL: "pkg:docker/" + name + "@" + version,
-			Properties: []Property{{Name: "mcp-audit:source_file", Value: path}, {Name: "mcp-audit:compose_service", Value: serviceName}, {Name: "mcp-audit:docker_image", Value: image}},
+			Properties: append(provenanceProperties(path, "", "docker", version), Property{Name: "mcp-audit:compose_service", Value: serviceName}, Property{Name: "mcp-audit:docker_image", Value: image}),
 		})
 	}
 	return components, nil
+}
+
+func provenanceProperties(sourceFile, lockFile, ecosystem, version string) []Property {
+	properties := []Property{
+		{Name: "mcp-audit:source_file", Value: sourceFile},
+		{Name: "mcp-audit:ecosystem", Value: ecosystem},
+		{Name: "mcp-audit:version_pinned", Value: fmt.Sprintf("%t", isPinnedVersion(version))},
+	}
+	if lockFile != "" {
+		if _, err := os.Stat(lockFile); err == nil {
+			properties = append(properties, Property{Name: "mcp-audit:lockfile", Value: lockFile})
+		}
+	}
+	return properties
+}
+
+func npmLockFile(dir string) string {
+	for _, name := range []string{"package-lock.json", "npm-shrinkwrap.json", "pnpm-lock.yaml", "yarn.lock"} {
+		path := filepath.Join(dir, name)
+		if _, err := os.Stat(path); err == nil {
+			return path
+		}
+	}
+	return ""
+}
+
+func npmDependencyScope(section string) string {
+	if section == "dependencies" {
+		return "direct"
+	}
+	return "development"
+}
+
+func isPinnedVersion(version string) bool {
+	version = strings.TrimSpace(version)
+	if version == "" || version == "latest" {
+		return false
+	}
+	if strings.HasPrefix(version, "^") || strings.HasPrefix(version, "~") || strings.HasPrefix(version, ">") || strings.HasPrefix(version, "<") || strings.Contains(version, "*") {
+		return false
+	}
+	return true
 }
 
 func splitImage(image string) (string, string) {

@@ -8,11 +8,15 @@ on:
 jobs:
   release:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
         with:
           go-version: "1.22"
+      - uses: sigstore/cosign-installer@v3
       - run: go test ./...
       - name: Configure signing key
         if: ${{ secrets.MCP_AUDIT_SIGNING_KEY_PEM != '' }}
@@ -23,6 +27,11 @@ jobs:
         env:
           MCP_AUDIT_SIGNING_KEY_PEM: ${{ secrets.MCP_AUDIT_SIGNING_KEY_PEM }}
       - run: make release-snapshot VERSION=${{ github.ref_name }}
+      - name: Sign release artifacts with keyless cosign
+        run: |
+          for artifact in dist/*.tar.gz dist/checksums.txt; do
+            cosign sign-blob --yes --bundle "${artifact}.bundle" "$artifact"
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: mcp-audit-${{ github.ref_name }}

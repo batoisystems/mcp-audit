@@ -25,6 +25,9 @@ type Result struct {
 	Status     string          `json:"status,omitempty"`
 	Initialize json.RawMessage `json:"initialize,omitempty"`
 	Tools      json.RawMessage `json:"tools,omitempty"`
+	ToolPages  int             `json:"tool_pages,omitempty"`
+	Resources  json.RawMessage `json:"resources,omitempty"`
+	Prompts    json.RawMessage `json:"prompts,omitempty"`
 	Error      string          `json:"error,omitempty"`
 }
 
@@ -55,22 +58,79 @@ func DiscoverHTTP(ctx context.Context, url string) Result {
 		result.Error = "initialize returned JSON-RPC error"
 		return result
 	}
-	toolsResponse, status, err := call(ctx, client, url, mcp.JSONRPCRequest{
-		JSONRPC: "2.0",
-		ID:      2,
-		Method:  "tools/list",
-		Params:  map[string]any{},
-	})
+	toolsResponse, pages, status, err := listTools(ctx, client, url)
 	if err != nil {
 		result.Error = err.Error()
 		return result
 	}
 	result.Status = status
 	result.Tools = toolsResponse
+	result.ToolPages = pages
 	if responseHasError(toolsResponse) {
 		result.Error = "tools/list returned JSON-RPC error"
+		return result
 	}
+	result.Resources = optionalList(ctx, client, url, "resources/list", "resources")
+	result.Prompts = optionalList(ctx, client, url, "prompts/list", "prompts")
 	return result
+}
+
+func listTools(ctx context.Context, client http.Client, url string) (json.RawMessage, int, string, error) {
+	return listPaginated(ctx, client, url, "tools/list", "tools", 2)
+}
+
+func optionalList(ctx context.Context, client http.Client, url string, method, resultKey string) json.RawMessage {
+	response, _, _, err := listPaginated(ctx, client, url, method, resultKey, 100)
+	if err != nil {
+		payload, marshalErr := json.Marshal(map[string]any{"jsonrpc": "2.0", "error": map[string]any{"message": err.Error()}})
+		if marshalErr != nil {
+			return nil
+		}
+		return payload
+	}
+	return response
+}
+
+func listPaginated(ctx context.Context, client http.Client, url, method, resultKey string, firstID int) (json.RawMessage, int, string, error) {
+	var tools []any
+	cursor := ""
+	status := ""
+	pages := 0
+	for pages < 20 {
+		pages++
+		params := map[string]any{}
+		if cursor != "" {
+			params["cursor"] = cursor
+		}
+		response, nextStatus, err := call(ctx, client, url, mcp.JSONRPCRequest{JSONRPC: "2.0", ID: firstID + pages - 1, Method: method, Params: params})
+		status = nextStatus
+		if err != nil {
+			return nil, pages, status, err
+		}
+		if responseHasError(response) {
+			return response, pages, status, nil
+		}
+		var envelope struct {
+			JSONRPC string         `json:"jsonrpc"`
+			ID      any            `json:"id"`
+			Result  map[string]any `json:"result"`
+		}
+		if err := json.Unmarshal(response, &envelope); err != nil {
+			return response, pages, status, nil
+		}
+		if items, ok := envelope.Result[resultKey].([]any); ok {
+			tools = append(tools, items...)
+		}
+		cursor, _ = envelope.Result["nextCursor"].(string)
+		if cursor == "" {
+			break
+		}
+	}
+	payload, err := json.Marshal(map[string]any{"jsonrpc": "2.0", "id": firstID, "result": map[string]any{resultKey: tools}})
+	if err != nil {
+		return nil, pages, status, err
+	}
+	return payload, pages, status, nil
 }
 
 func call(ctx context.Context, client http.Client, url string, requestPayload mcp.JSONRPCRequest) (json.RawMessage, string, error) {

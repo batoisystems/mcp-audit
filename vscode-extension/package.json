@@ -2,7 +2,7 @@
   "name": "mcp-audit-vscode",
   "displayName": "mcp-audit",
   "description": "Run mcp-audit scans from VS Code.",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "publisher": "batoisystems",
   "license": "Apache-2.0",
   "repository": {
@@ -52,6 +52,11 @@
           "default": "none",
           "enum": ["critical", "high", "medium", "low", "none"],
           "description": "Severity threshold passed to mcp-audit."
+        },
+        "mcpAudit.diagnostics.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Publish mcp-audit findings to the VS Code Problems panel."
         }
       }
     }

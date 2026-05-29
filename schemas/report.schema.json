@@ -1,10 +1,13 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/batoisystems/mcp-audit/schemas/report.schema.json",
+  "$id": "https://github.com/batoisystems/mcp-audit/schemas/v1/report.schema.json",
+  "x-mcp-audit-schema-version": "mcp-audit.report.v1",
+  "x-mcp-audit-compatibility": "v1 schemas permit additive optional properties; removing or retyping documented properties requires a new major schema version.",
   "title": "mcp-audit JSON report",
   "type": "object",
   "required": ["target", "findings", "summary", "tool_count", "resource_count", "prompt_count"],
   "properties": {
+    "schema_version": { "const": "mcp-audit.report.v1" },
     "target": {
       "type": "object",
       "required": ["path", "files", "servers"],

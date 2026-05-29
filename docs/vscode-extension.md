@@ -13,7 +13,7 @@ Settings:
 - `mcpAudit.executablePath`: path to the `mcp-audit` binary
 - `mcpAudit.failOn`: severity threshold
 
-The command runs the CLI against the first workspace folder and opens a Markdown report in a temporary editor tab.
+The command runs the CLI against the first workspace folder, opens a Markdown report in a temporary editor tab, and publishes findings to the VS Code Problems panel.
 
 Marketplace install command:
 

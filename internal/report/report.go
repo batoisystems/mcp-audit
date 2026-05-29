@@ -13,12 +13,13 @@ import (
 )
 
 type Result struct {
-	Target    mcp.ScanTarget  `json:"target"`
-	Findings  []rules.Finding `json:"findings"`
-	Summary   Summary         `json:"summary"`
-	ToolCount int             `json:"tool_count"`
-	Resources int             `json:"resource_count"`
-	Prompts   int             `json:"prompt_count"`
+	SchemaVersion string          `json:"schema_version,omitempty"`
+	Target        mcp.ScanTarget  `json:"target"`
+	Findings      []rules.Finding `json:"findings"`
+	Summary       Summary         `json:"summary"`
+	ToolCount     int             `json:"tool_count"`
+	Resources     int             `json:"resource_count"`
+	Prompts       int             `json:"prompt_count"`
 }
 
 type Summary struct {
@@ -45,12 +46,13 @@ func NewResult(target mcp.ScanTarget, findings []rules.Finding) Result {
 		promptCount += len(server.Prompts)
 	}
 	return Result{
-		Target:    target,
-		Findings:  findings,
-		Summary:   Summary{Score: score, RiskBand: riskBand(score), BySeverity: bySeverity},
-		ToolCount: toolCount,
-		Resources: resourceCount,
-		Prompts:   promptCount,
+		SchemaVersion: "mcp-audit.report.v1",
+		Target:        target,
+		Findings:      findings,
+		Summary:       Summary{Score: score, RiskBand: riskBand(score), BySeverity: bySeverity},
+		ToolCount:     toolCount,
+		Resources:     resourceCount,
+		Prompts:       promptCount,
 	}
 }
 

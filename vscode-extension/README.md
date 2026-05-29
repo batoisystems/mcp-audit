@@ -20,6 +20,8 @@ mcp-audit scan --path <workspace> --format markdown --fail-on <setting>
 
 The Markdown report opens in a temporary editor tab.
 
+Findings are also published to the VS Code Problems panel when file evidence is available.
+
 ## Install
 
 Install from the Visual Studio Marketplace:

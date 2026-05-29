@@ -1,6 +1,6 @@
 # Roadmap
 
-This roadmap summarizes the public direction for `mcp-audit`. Completed milestones describe the current open-source capability set; upcoming items describe areas we intend to harden before broader distribution.
+This roadmap summarizes the public direction for `mcp-audit`. Completed milestones describe the current open-source capability set; future items describe planned hardening areas.
 
 ## v0.1.0
 
@@ -24,7 +24,7 @@ This roadmap summarizes the public direction for `mcp-audit`. Completed mileston
 - [x] Provenance metadata
 - [x] Registry trust checks
 - [x] Docker image scan handoff metadata
-- [x] VS Code extension prototype
+- [x] VS Code extension
 - [x] Batoi Guard export format
 
 ## Marketplace Hardening
@@ -35,10 +35,17 @@ This roadmap summarizes the public direction for `mcp-audit`. Completed mileston
 - [x] Packaged VS Code extension
 - [x] Additional package registry trust policies
 
+## v0.4.0
+
+- [x] Stable v1 schemas with documented compatibility guarantees
+- [x] Keyless signing workflow for release artifacts
+- [x] More MCP server compatibility fixtures for protocol edge cases and discovery behavior
+- [x] Richer offline package provenance and registry trust fixtures
+- [x] Native VS Code diagnostics integration for the Problems panel
+
 ## Future Enhancements
 
-- Stable v1 schemas with compatibility guarantees.
-- Keyless signing or managed signing service integration.
-- More MCP server compatibility fixtures.
-- Richer package provenance and registry trust checks.
-- Native VS Code problem matcher or diagnostics integration.
+- Package age indicators from trusted registry metadata.
+- Additional MCP protocol compatibility fixtures as the protocol and common servers evolve.
+- Managed signing service integration options for organizations that do not use GitHub OIDC.
+- Deeper provenance policy controls for direct and transitive dependencies.
