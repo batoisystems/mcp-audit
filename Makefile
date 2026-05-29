@@ -27,6 +27,12 @@ release-snapshot: clean test
 	tar -C $(DIST) -czf $(DIST)/$(BINARY)_$(VERSION)_linux_arm64.tar.gz $(BINARY)
 	rm -f $(DIST)/$(BINARY)
 	shasum -a 256 $(DIST)/*.tar.gz > $(DIST)/checksums.txt
+	@if [ -n "$$MCP_AUDIT_SIGNING_KEY" ]; then \
+		echo "Signing checksums with openssl"; \
+		openssl dgst -sha256 -sign "$$MCP_AUDIT_SIGNING_KEY" -out $(DIST)/checksums.txt.sig $(DIST)/checksums.txt; \
+	else \
+		echo "MCP_AUDIT_SIGNING_KEY not set; skipping signature"; \
+	fi
 
 clean:
 	rm -rf $(DIST)

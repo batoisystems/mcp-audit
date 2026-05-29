@@ -9,13 +9,17 @@ The goal is simple: run one command and understand whether an MCP server is safe
 ## Features
 
 - Scan MCP client and server configs
+- Detect MCP launchers in `package.json` and Docker Compose
 - Detect risky tool exposure
 - Detect unsafe command launch patterns
 - Detect hardcoded secrets
 - Review auth and transport risks
 - Identify prompt-injection and tool-poisoning surfaces
 - Flag broad filesystem and data-exfiltration paths
-- Export Markdown, JSON, and SARIF reports
+- Apply policy, baseline suppression, and custom YAML rules
+- Probe HTTP and stdio MCP servers in discovery-only mode
+- Generate CycloneDX SBOMs with provenance metadata
+- Export Markdown, JSON, SARIF, and Batoi Guard evidence
 - Run in CI with severity thresholds
 
 ## Install
@@ -97,6 +101,7 @@ restricted_paths:
   - "~/.ssh"
 allowed_registries:
   - ghcr.io
+  - npmjs.com
 require:
   auth_for_http: true
   pinned_packages: true
@@ -105,6 +110,8 @@ require:
 ```
 
 Use `--baseline baseline.json` to suppress known findings in CI while still reporting new findings.
+
+Schemas for reports, policies, baselines, Guard exports, and SBOMs are published under `schemas/`.
 
 ## SBOM and Provenance
 
@@ -155,22 +162,41 @@ The MVP detects common local JSON configurations, including:
 ## Release Builds
 
 ```bash
-make release-snapshot VERSION=v0.1.0
+make release-snapshot VERSION=v0.3.0
 ```
 
 Release snapshots produce `.tar.gz` archives for Darwin and Linux on amd64 and arm64, plus SHA-256 checksums.
 
-## VS Code Prototype
+Optional checksum signing is supported:
+
+```bash
+MCP_AUDIT_SIGNING_KEY=/path/to/private.pem make release-snapshot VERSION=v0.3.0
+```
+
+See [docs/release-signing.md](docs/release-signing.md).
+
+## VS Code Extension Prototype
 
 A minimal VS Code extension prototype lives in `vscode-extension/`. It contributes `mcp-audit: Scan Workspace` and opens a Markdown scan report in an editor tab.
 
+Package it locally:
+
+```bash
+cd vscode-extension
+npx @vscode/vsce package --out dist/mcp-audit-vscode.vsix
+```
+
+Before public Marketplace submission, confirm the publisher ID, add final icon/screenshots, install the VSIX manually, and consider publishing as a pre-release first. See [docs/vscode-extension.md](docs/vscode-extension.md).
+
 ## Supported Checks
 
-The first built-in rules cover:
+Built-in and policy checks cover:
 
 - Dangerous shell tools
 - Broad filesystem tools
 - Database write tools
+- Browser automation tools
+- Cloud admin and Git write tools
 - Shell command launchers
 - Unpinned `npx` packages
 - `curl` or `wget` piped to shell
@@ -178,6 +204,10 @@ The first built-in rules cover:
 - Unauthenticated HTTP MCP servers
 - Prompt-injection language in tool descriptions
 - Sensitive home-directory exposure
+- SSH key and cloud config exposure
+- Read plus network exfiltration paths
+- Missing and overly broad tool input schemas
+- Disallowed Docker and package registries
 
 ## GitHub Action
 
@@ -202,7 +232,7 @@ jobs:
 
 ## Security Model
 
-`mcp-audit` is offline by default. It does not upload findings and does not execute MCP tools during local scans. Runtime probing is planned for a later release and will default to discovery-only behavior.
+`mcp-audit` is offline by default. It does not upload findings and does not execute MCP tools during local scans. Runtime probing is discovery-only. Stdio probing requires explicit `--allow-command-execution` because it starts a local server command, but it still sends only initialization and tool-list requests.
 
 See [SECURITY.md](SECURITY.md) and [docs/threat-model.md](docs/threat-model.md).
 
@@ -210,26 +240,15 @@ See [SECURITY.md](SECURITY.md) and [docs/threat-model.md](docs/threat-model.md).
 
 ### v0.1.0
 
-- Local scan
-- Built-in rules
-- Markdown, JSON, and SARIF reports
-- GitHub Action
-- Sample configs
-- Documentation
+- Complete: local scan, built-in rules, Markdown/JSON/SARIF, GitHub Action, sample configs, documentation
 
 ### v0.2.0
 
-- Runtime discovery probes
-- Policy files
-- Suppression files
-- YAML rule loading
+- Complete: runtime discovery probes, policy files, baseline suppressions, YAML rules, package/Docker Compose detection, input schema checks
 
 ### v0.3.0
 
-- SBOM metadata
-- Package and registry trust checks
-- Docker image scan handoff
-- VS Code extension prototype
+- Complete: SBOM and provenance metadata, registry trust checks, Docker image handoff metadata, Guard export, VS Code extension prototype, hardening schemas, signed-release support, packaged VSIX verification
 
 ## Contributing
 

@@ -68,6 +68,14 @@
           "npx mcp-shell-server"
         ],
         "transport": "stdio",
+        "package_refs": [
+          {
+            "type": "npm",
+            "name": "mcp-shell-server",
+            "registry": "npmjs.com",
+            "source": "examples/sample-configs/package.json"
+          }
+        ],
         "auth": {},
         "source_path": "examples/sample-configs/package.json",
         "description": "package.json script"

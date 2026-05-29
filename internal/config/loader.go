@@ -137,6 +137,7 @@ func loadPackageJSON(data []byte, path string) ([]mcp.Server, error) {
 			Name:        "package:" + name,
 			Command:     "sh",
 			Args:        []string{"-c", command},
+			PackageRefs: packageRefsFromCommand(command, path),
 			Transport:   "stdio",
 			SourcePath:  path,
 			Description: "package.json script",
@@ -266,6 +267,40 @@ func normalizeServer(name string, value any, path string) (mcp.Server, bool) {
 		server.Auth.Scopes = stringSlice(authObj["scopes"])
 	}
 	return server, server.Name != "" || server.Command != "" || server.URL != ""
+}
+
+func packageRefsFromCommand(command, source string) []mcp.PackageRef {
+	fields := strings.Fields(command)
+	var refs []mcp.PackageRef
+	for i, field := range fields {
+		if field != "npx" && field != "npm" && field != "pnpm" && field != "yarn" {
+			continue
+		}
+		for _, arg := range fields[i+1:] {
+			if strings.HasPrefix(arg, "-") || arg == "exec" || arg == "dlx" {
+				continue
+			}
+			name, version := splitPackageVersion(arg)
+			refs = append(refs, mcp.PackageRef{Type: "npm", Name: name, Version: version, Registry: "npmjs.com", Source: source})
+			break
+		}
+	}
+	return refs
+}
+
+func splitPackageVersion(value string) (string, string) {
+	if strings.HasPrefix(value, "@") {
+		parts := strings.Split(value[1:], "@")
+		if len(parts) == 2 {
+			return "@" + parts[0], parts[1]
+		}
+		return value, ""
+	}
+	name, version, ok := strings.Cut(value, "@")
+	if ok {
+		return name, version
+	}
+	return value, ""
 }
 
 func stringValue(v any, fallback string) string {

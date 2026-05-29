@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/batoi/mcp-audit/schemas/report.schema.json",
+  "title": "mcp-audit JSON report",
+  "type": "object",
+  "required": ["target", "findings", "summary", "tool_count", "resource_count", "prompt_count"],
+  "properties": {
+    "target": {
+      "type": "object",
+      "required": ["path", "files", "servers"],
+      "properties": {
+        "path": { "type": "string" },
+        "files": { "type": "array", "items": { "type": "string" } },
+        "servers": { "type": "array", "items": { "type": "object" } }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/finding" }
+    },
+    "summary": { "$ref": "#/$defs/summary" },
+    "tool_count": { "type": "integer", "minimum": 0 },
+    "resource_count": { "type": "integer", "minimum": 0 },
+    "prompt_count": { "type": "integer", "minimum": 0 }
+  },
+  "$defs": {
+    "summary": {
+      "type": "object",
+      "required": ["score", "risk_band", "by_severity"],
+      "properties": {
+        "score": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "risk_band": { "type": "string" },
+        "by_severity": { "type": "object" }
+      }
+    },
+    "finding": {
+      "type": "object",
+      "required": ["id", "title", "description", "severity", "category", "target", "evidence", "remediation"],
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "severity": { "enum": ["critical", "high", "medium", "low", "info"] },
+        "category": { "type": "string" },
+        "target": { "type": "string" },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["path", "redacted"],
+            "properties": {
+              "path": { "type": "string" },
+              "line": { "type": "integer" },
+              "snippet": { "type": "string" },
+              "redacted": { "type": "boolean" }
+            }
+          }
+        },
+        "remediation": { "type": "string" },
+        "references": { "type": "array", "items": { "type": "string" } },
+        "metadata": { "type": "object", "additionalProperties": { "type": "string" } }
+      }
+    }
+  }
+}

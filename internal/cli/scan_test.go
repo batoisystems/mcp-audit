@@ -72,6 +72,9 @@ func TestPolicyCheckCommand(t *testing.T) {
 	if !bytes.Contains(stdout.Bytes(), []byte("POL007")) {
 		t.Fatalf("expected registry policy finding: %s", stdout.String())
 	}
+	if !bytes.Contains(stdout.Bytes(), []byte("POL008")) {
+		t.Fatalf("expected package registry policy finding: %s", stdout.String())
+	}
 }
 
 func TestSBOMCommand(t *testing.T) {

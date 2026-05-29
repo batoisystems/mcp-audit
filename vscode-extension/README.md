@@ -17,3 +17,11 @@ mcp-audit scan --path <workspace> --format markdown --fail-on <setting>
 ```
 
 The Markdown report opens in a temporary editor tab.
+
+## Package Locally
+
+```bash
+npx @vscode/vsce package --out dist/mcp-audit-vscode.vsix
+```
+
+Before Marketplace publishing, confirm the `publisher` field matches the real Visual Studio Marketplace publisher ID.

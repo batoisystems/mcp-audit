@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/batoi/mcp-audit/schemas/policy.schema.json",
+  "title": "mcp-audit policy",
+  "type": "object",
+  "properties": {
+    "version": { "type": "string" },
+    "fail_on": { "enum": ["critical", "high", "medium", "low", "none"] },
+    "blocked_tools": { "type": "array", "items": { "type": "string" } },
+    "restricted_paths": { "type": "array", "items": { "type": "string" } },
+    "allowed_network_domains": { "type": "array", "items": { "type": "string" } },
+    "allowed_registries": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Allowed Docker image registries and package registries, for example docker.io, ghcr.io, npmjs.com."
+    },
+    "require": {
+      "type": "object",
+      "properties": {
+        "auth_for_http": { "type": "boolean" },
+        "pinned_packages": { "type": "boolean" },
+        "tool_side_effect_labels": { "type": "boolean" },
+        "no_hardcoded_secrets": { "type": "boolean" }
+      }
+    },
+    "suppressions": {
+      "type": "array",
+      "items": { "$ref": "baseline.schema.json#/$defs/suppression" }
+    }
+  }
+}

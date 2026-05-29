@@ -26,7 +26,7 @@ Supported policy checks:
 
 Use `mcp-audit policy check --path . --policy ./mcp-audit-policy.yaml` to evaluate only policy-defined requirements.
 
-`allowed_registries` applies to Docker Compose image references discovered during config detection. Docker Hub images are represented as `docker.io`.
+`allowed_registries` applies to Docker Compose image references and package references discovered during config detection. Docker Hub images are represented as `docker.io`; npm package runner references are represented as `npmjs.com`.
 
 Baseline files are JSON:
 

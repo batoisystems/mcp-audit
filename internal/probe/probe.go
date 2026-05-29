@@ -51,6 +51,10 @@ func DiscoverHTTP(ctx context.Context, url string) Result {
 	result.Reachable = true
 	result.Status = status
 	result.Initialize = initResponse
+	if responseHasError(initResponse) {
+		result.Error = "initialize returned JSON-RPC error"
+		return result
+	}
 	toolsResponse, status, err := call(ctx, client, url, mcp.JSONRPCRequest{
 		JSONRPC: "2.0",
 		ID:      2,
@@ -63,6 +67,9 @@ func DiscoverHTTP(ctx context.Context, url string) Result {
 	}
 	result.Status = status
 	result.Tools = toolsResponse
+	if responseHasError(toolsResponse) {
+		result.Error = "tools/list returned JSON-RPC error"
+	}
 	return result
 }
 
@@ -145,6 +152,12 @@ func discoverStdio(ctx context.Context, commandLine string, timeout time.Duratio
 	}
 	result.Reachable = true
 	result.Initialize = initResponse
+	if responseHasError(initResponse) {
+		result.Error = "initialize returned JSON-RPC error"
+		_ = command.Process.Kill()
+		_ = command.Wait()
+		return result
+	}
 	_ = writeFrame(stdin, []byte(`{"jsonrpc":"2.0","method":"notifications/initialized","params":{}}`))
 	toolsResponse, err := stdioCall(stdin, reader, mcp.JSONRPCRequest{JSONRPC: "2.0", ID: 2, Method: "tools/list", Params: map[string]any{}})
 	if err != nil {
@@ -154,6 +167,9 @@ func discoverStdio(ctx context.Context, commandLine string, timeout time.Duratio
 		return result
 	}
 	result.Tools = toolsResponse
+	if responseHasError(toolsResponse) {
+		result.Error = "tools/list returned JSON-RPC error"
+	}
 	_ = stdin.Close()
 	if err := command.Wait(); err != nil && ctx.Err() != context.DeadlineExceeded {
 		result.Error = strings.TrimSpace(stderr.String())
@@ -165,6 +181,16 @@ func discoverStdio(ctx context.Context, commandLine string, timeout time.Duratio
 		result.Error = "stdio probe timed out"
 	}
 	return result
+}
+
+func responseHasError(payload json.RawMessage) bool {
+	var response struct {
+		Error any `json:"error"`
+	}
+	if err := json.Unmarshal(payload, &response); err != nil {
+		return false
+	}
+	return response.Error != nil
 }
 
 func stdioCall(stdin io.Writer, reader *bufio.Reader, request mcp.JSONRPCRequest) (json.RawMessage, error) {

@@ -5,6 +5,7 @@ specs/
 /mcp-audit
 /bin/
 /dist/
+vscode-extension/dist/
 *.out
 *.test
 

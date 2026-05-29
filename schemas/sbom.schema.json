@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/batoi/mcp-audit/schemas/sbom.schema.json",
+  "title": "mcp-audit CycloneDX SBOM subset",
+  "type": "object",
+  "required": ["bomFormat", "specVersion", "version", "metadata", "components"],
+  "properties": {
+    "bomFormat": { "const": "CycloneDX" },
+    "specVersion": { "type": "string" },
+    "version": { "type": "integer" },
+    "metadata": {
+      "type": "object",
+      "required": ["timestamp", "tools", "component"],
+      "properties": {
+        "timestamp": { "type": "string", "format": "date-time" },
+        "tools": { "type": "array" },
+        "component": { "type": "object" },
+        "properties": { "type": "array" }
+      }
+    },
+    "components": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["type", "name"],
+        "properties": {
+          "type": { "type": "string" },
+          "name": { "type": "string" },
+          "version": { "type": "string" },
+          "purl": { "type": "string" },
+          "properties": { "type": "array" }
+        }
+      }
+    }
+  }
+}

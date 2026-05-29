@@ -61,6 +61,7 @@ func Evaluate(target mcp.ScanTarget, policy Policy) []rules.Finding {
 		findings = append(findings, checkBlockedTools(server, policy.BlockedTools)...)
 		findings = append(findings, checkRestrictedPaths(server, policy.RestrictedPaths)...)
 		findings = append(findings, checkAllowedRegistries(server, policy.AllowedRegistries)...)
+		findings = append(findings, checkAllowedPackageRegistries(server, policy.AllowedRegistries)...)
 		if policy.Require.AuthForHTTP {
 			findings = append(findings, checkAuthForHTTP(server)...)
 		}
@@ -72,6 +73,29 @@ func Evaluate(target mcp.ScanTarget, policy Policy) []rules.Finding {
 		}
 		if policy.Require.NoHardcodedSecrets {
 			findings = append(findings, checkHardcodedSecrets(server)...)
+		}
+	}
+	return findings
+}
+
+func checkAllowedPackageRegistries(server mcp.Server, allowed []string) []rules.Finding {
+	if len(allowed) == 0 {
+		return nil
+	}
+	var findings []rules.Finding
+	for _, ref := range server.PackageRefs {
+		if ref.Registry == "" {
+			continue
+		}
+		allowedRegistry := false
+		for _, candidate := range allowed {
+			if strings.EqualFold(ref.Registry, candidate) {
+				allowedRegistry = true
+				break
+			}
+		}
+		if !allowedRegistry {
+			findings = append(findings, policyFinding("POL008", "Package registry not allowed by policy", "Policy restricts package references to approved registries.", rules.SeverityHigh, "policy", server, server.Name, ref.Type+":"+ref.Name, "Use a package from an allowed registry or update policy with an approved exception."))
 		}
 	}
 	return findings

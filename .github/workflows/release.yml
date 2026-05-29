@@ -14,6 +14,14 @@ jobs:
         with:
           go-version: "1.22"
       - run: go test ./...
+      - name: Configure signing key
+        if: ${{ secrets.MCP_AUDIT_SIGNING_KEY_PEM != '' }}
+        run: |
+          printf '%s' "$MCP_AUDIT_SIGNING_KEY_PEM" > signing_key.pem
+          chmod 600 signing_key.pem
+          echo "MCP_AUDIT_SIGNING_KEY=$PWD/signing_key.pem" >> "$GITHUB_ENV"
+        env:
+          MCP_AUDIT_SIGNING_KEY_PEM: ${{ secrets.MCP_AUDIT_SIGNING_KEY_PEM }}
       - run: make release-snapshot VERSION=${{ github.ref_name }}
       - uses: actions/upload-artifact@v4
         with:

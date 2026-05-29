@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/batoi/mcp-audit/schemas/guard-export.schema.json",
+  "title": "mcp-audit Batoi Guard export",
+  "type": "object",
+  "required": ["schema_version", "tool", "generated_at", "asset", "summary", "evidence"],
+  "properties": {
+    "schema_version": { "const": "batoi.guard.mcp-audit.v1" },
+    "tool": {
+      "type": "object",
+      "required": ["name", "version"],
+      "properties": {
+        "name": { "type": "string" },
+        "version": { "type": "string" }
+      }
+    },
+    "generated_at": { "type": "string", "format": "date-time" },
+    "asset": {
+      "type": "object",
+      "required": ["type", "target", "config_files", "servers"],
+      "properties": {
+        "type": { "type": "string" },
+        "target": { "type": "string" },
+        "config_files": { "type": "array", "items": { "type": "string" } },
+        "servers": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "summary": { "type": "object" },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["control_id", "title", "severity", "category", "target", "status", "description", "remediation", "evidence"],
+        "properties": {
+          "control_id": { "type": "string" },
+          "title": { "type": "string" },
+          "severity": { "enum": ["critical", "high", "medium", "low", "info"] },
+          "category": { "type": "string" },
+          "target": { "type": "string" },
+          "status": { "type": "string" },
+          "description": { "type": "string" },
+          "remediation": { "type": "string" },
+          "evidence": { "type": "array" }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/batoi/mcp-audit/schemas/baseline.schema.json",
+  "title": "mcp-audit baseline",
+  "type": "object",
+  "properties": {
+    "suppressions": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/suppression" }
+    },
+    "findings": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/suppression" }
+    }
+  },
+  "$defs": {
+    "suppression": {
+      "type": "object",
+      "required": ["id", "reason"],
+      "properties": {
+        "id": { "type": "string" },
+        "target": { "type": "string" },
+        "reason": { "type": "string" },
+        "expires": { "type": "string", "format": "date" }
+      }
+    }
+  }
+}
