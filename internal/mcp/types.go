@@ -12,6 +12,7 @@ type Server struct {
 	Env         map[string]string `json:"env,omitempty"`
 	Transport   string            `json:"transport,omitempty"`
 	URL         string            `json:"url,omitempty"`
+	Image       string            `json:"image,omitempty"`
 	Tools       []Tool            `json:"tools,omitempty"`
 	Resources   []Resource        `json:"resources,omitempty"`
 	Prompts     []Prompt          `json:"prompts,omitempty"`

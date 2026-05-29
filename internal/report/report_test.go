@@ -72,6 +72,25 @@ func TestSARIFGoldenAndRedaction(t *testing.T) {
 	}
 }
 
+func TestGuardExportAndRedaction(t *testing.T) {
+	t.Chdir("../..")
+	target, err := config.LoadConfig("examples/sample-configs")
+	if err != nil {
+		t.Fatal(err)
+	}
+	result := NewResult(target, rules.NewEngine().Scan(target))
+	var out bytes.Buffer
+	if err := Write("guard", result, &out); err != nil {
+		t.Fatal(err)
+	}
+	assertNoRawSecrets(t, out.String())
+	for _, expected := range []string{"batoi.guard.mcp-audit.v1", `"evidence"`, `"control_id"`} {
+		if !strings.Contains(out.String(), expected) {
+			t.Fatalf("expected %q in Guard export: %s", expected, out.String())
+		}
+	}
+}
+
 func assertNoRawSecrets(t *testing.T, value string) {
 	t.Helper()
 	for _, secret := range []string{"sk-example-hardcoded-token-value", "postgres://audit:password@example.test:5432/audit"} {

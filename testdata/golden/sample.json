@@ -56,6 +56,7 @@
           "DATABASE_URL": "post...[REDACTED]"
         },
         "transport": "stdio",
+        "image": "example/mcp-db:latest",
         "auth": {},
         "source_path": "examples/sample-configs/docker-compose.yml"
       },

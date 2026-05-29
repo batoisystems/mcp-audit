@@ -19,6 +19,16 @@
 ## v0.3.0
 
 - SBOM metadata
+- Provenance metadata
 - Registry trust checks
+- Docker image scan handoff metadata
 - VS Code extension prototype
 - Batoi Guard export format
+
+## Future Hardening
+
+- Stable JSON schemas for reports, policies, baselines, and Guard exports
+- Signed release artifacts
+- Broader MCP protocol compatibility tests
+- Packaged VS Code extension
+- Additional package registry trust policies

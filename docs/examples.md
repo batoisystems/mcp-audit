@@ -35,3 +35,15 @@ Probe a stdio server with explicit command execution consent:
 ```bash
 go run ./cmd/mcp-audit probe --stdio "node server.js" --allow-command-execution
 ```
+
+Generate an SBOM:
+
+```bash
+go run ./cmd/mcp-audit sbom --path examples/sample-configs --out sbom.cdx.json
+```
+
+Write Batoi Guard evidence:
+
+```bash
+go run ./cmd/mcp-audit scan --path examples/sample-configs --format guard --out guard-evidence.json
+```

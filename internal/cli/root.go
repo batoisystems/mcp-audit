@@ -22,6 +22,8 @@ func Execute(args []string, stdout, stderr io.Writer) int {
 		return runProbe(args[1:], stdout, stderr)
 	case "policy":
 		return runPolicy(args[1:], stdout, stderr)
+	case "sbom":
+		return runSBOM(args[1:], stdout, stderr)
 	case "help", "--help", "-h":
 		usage(stdout)
 		return 0
@@ -43,9 +45,10 @@ Usage:
   mcp-audit policy check --config ./mcp.json --policy ./policy.yaml
   mcp-audit probe --url http://localhost:3000/mcp
   mcp-audit probe --stdio "node server.js" --allow-command-execution
+  mcp-audit sbom --path . --out sbom.cdx.json
 
 Global scan flags:
-  --format markdown|json|sarif
+  --format markdown|json|sarif|guard
   --out <file>
   --fail-on critical|high|medium|low|none
   --policy <policy.yaml>

@@ -18,12 +18,15 @@ Supported policy checks:
 
 - `blocked_tools`
 - `restricted_paths`
+- `allowed_registries`
 - `require.auth_for_http`
 - `require.pinned_packages`
 - `require.tool_side_effect_labels`
 - `require.no_hardcoded_secrets`
 
 Use `mcp-audit policy check --path . --policy ./mcp-audit-policy.yaml` to evaluate only policy-defined requirements.
+
+`allowed_registries` applies to Docker Compose image references discovered during config detection. Docker Hub images are represented as `docker.io`.
 
 Baseline files are JSON:
 

@@ -69,4 +69,21 @@ func TestPolicyCheckCommand(t *testing.T) {
 	if !bytes.Contains(stdout.Bytes(), []byte("POL001")) {
 		t.Fatalf("expected policy finding: %s", stdout.String())
 	}
+	if !bytes.Contains(stdout.Bytes(), []byte("POL007")) {
+		t.Fatalf("expected registry policy finding: %s", stdout.String())
+	}
+}
+
+func TestSBOMCommand(t *testing.T) {
+	var stdout, stderr bytes.Buffer
+	code := Execute([]string{"sbom", "--path", "../../examples/sample-configs"}, &stdout, &stderr)
+	if code != 0 {
+		t.Fatalf("sbom exited with %d: %s", code, stderr.String())
+	}
+	if !bytes.Contains(stdout.Bytes(), []byte(`"bomFormat": "CycloneDX"`)) {
+		t.Fatalf("expected CycloneDX output: %s", stdout.String())
+	}
+	if !bytes.Contains(stdout.Bytes(), []byte("example/mcp-db")) {
+		t.Fatalf("expected Docker image component: %s", stdout.String())
+	}
 }

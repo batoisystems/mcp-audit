@@ -4,6 +4,8 @@ blocked_tools:
   - run_shell
 restricted_paths:
   - "~/.ssh"
+allowed_registries:
+  - "ghcr.io"
 require:
   auth_for_http: true
   pinned_packages: true

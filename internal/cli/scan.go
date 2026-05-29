@@ -19,7 +19,7 @@ func runScan(args []string, stdout, stderr io.Writer) int {
 	fs.SetOutput(stderr)
 	path := fs.String("path", "", "path to scan")
 	configPath := fs.String("config", "", "MCP config file to scan")
-	format := fs.String("format", "markdown", "report format: markdown, json, sarif")
+	format := fs.String("format", "markdown", "report format: markdown, json, sarif, guard")
 	outPath := fs.String("out", "", "output file")
 	failOn := fs.String("fail-on", "none", "severity threshold: critical, high, medium, low, none")
 	policyPath := fs.String("policy", "", "policy YAML file")

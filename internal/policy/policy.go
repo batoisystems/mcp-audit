@@ -60,6 +60,7 @@ func Evaluate(target mcp.ScanTarget, policy Policy) []rules.Finding {
 	for _, server := range target.Servers {
 		findings = append(findings, checkBlockedTools(server, policy.BlockedTools)...)
 		findings = append(findings, checkRestrictedPaths(server, policy.RestrictedPaths)...)
+		findings = append(findings, checkAllowedRegistries(server, policy.AllowedRegistries)...)
 		if policy.Require.AuthForHTTP {
 			findings = append(findings, checkAuthForHTTP(server)...)
 		}
@@ -74,6 +75,19 @@ func Evaluate(target mcp.ScanTarget, policy Policy) []rules.Finding {
 		}
 	}
 	return findings
+}
+
+func checkAllowedRegistries(server mcp.Server, allowed []string) []rules.Finding {
+	if len(allowed) == 0 || server.Image == "" {
+		return nil
+	}
+	registry := dockerRegistry(server.Image)
+	for _, allowedRegistry := range allowed {
+		if strings.EqualFold(registry, allowedRegistry) {
+			return nil
+		}
+	}
+	return []rules.Finding{policyFinding("POL007", "Container registry not allowed by policy", "Policy restricts container images to approved registries.", rules.SeverityHigh, "policy", server, server.Name, server.Image, "Use an image from an allowed registry or update policy with an approved exception.")}
 }
 
 func applySuppressions(findings []rules.Finding, suppressions []Suppression, now time.Time) []rules.Finding {
@@ -211,4 +225,12 @@ func containsAny(value string, terms []string) bool {
 func isEnvReference(value string) bool {
 	trimmed := strings.TrimSpace(value)
 	return strings.HasPrefix(trimmed, "$") || strings.HasPrefix(trimmed, "${")
+}
+
+func dockerRegistry(image string) string {
+	first := strings.Split(image, "/")[0]
+	if strings.Contains(first, ".") || strings.Contains(first, ":") || first == "localhost" {
+		return first
+	}
+	return "docker.io"
 }

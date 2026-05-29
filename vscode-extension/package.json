@@ -1,0 +1,45 @@
+{
+  "name": "mcp-audit-vscode",
+  "displayName": "mcp-audit",
+  "description": "Run mcp-audit scans from VS Code.",
+  "version": "0.1.0",
+  "publisher": "batoi",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onCommand:mcpAudit.scanWorkspace"
+  ],
+  "main": "./src/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "mcpAudit.scanWorkspace",
+        "title": "mcp-audit: Scan Workspace"
+      }
+    ],
+    "configuration": {
+      "title": "mcp-audit",
+      "properties": {
+        "mcpAudit.executablePath": {
+          "type": "string",
+          "default": "mcp-audit",
+          "description": "Path to the mcp-audit executable."
+        },
+        "mcpAudit.failOn": {
+          "type": "string",
+          "default": "none",
+          "enum": ["critical", "high", "medium", "low", "none"],
+          "description": "Severity threshold passed to mcp-audit."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "lint": "node --check src/extension.js"
+  },
+  "devDependencies": {}
+}

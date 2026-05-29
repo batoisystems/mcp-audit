@@ -88,6 +88,8 @@ func Write(format string, result Result, out io.Writer) error {
 		return encoder.Encode(result)
 	case "sarif":
 		return WriteSARIF(result, out)
+	case "guard", "batoi-guard":
+		return WriteGuard(result, out)
 	default:
 		return fmt.Errorf("unsupported report format %q", format)
 	}

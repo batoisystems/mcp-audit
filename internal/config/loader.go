@@ -169,6 +169,7 @@ func loadDockerCompose(data []byte, path string) ([]mcp.Server, error) {
 			Command:    stringValue(service["command"], ""),
 			Args:       stringSlice(service["command"]),
 			Env:        composeEnv(service["environment"]),
+			Image:      stringValue(service["image"], ""),
 			Transport:  "stdio",
 			SourcePath: path,
 		}

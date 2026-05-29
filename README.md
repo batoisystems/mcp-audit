@@ -44,6 +44,8 @@ mcp-audit scan --path . --format sarif --out results.sarif --fail-on high
 mcp-audit scan --path . --policy ./mcp-audit-policy.yaml --baseline ./baseline.json --rules ./rules/custom.yaml
 mcp-audit policy check --path . --policy ./mcp-audit-policy.yaml
 mcp-audit probe --url http://localhost:3000/mcp
+mcp-audit sbom --path . --out sbom.cdx.json
+mcp-audit scan --path . --format guard --out guard-evidence.json
 ```
 
 Try the sample configs from a checkout:
@@ -66,6 +68,12 @@ Markdown reports include:
 
 JSON is intended for automation. SARIF is intended for GitHub code scanning and other security tooling.
 
+Batoi Guard export is available with:
+
+```bash
+mcp-audit scan --path . --format guard --out guard-evidence.json
+```
+
 ## Policy and Custom Rules
 
 Use `--policy` to apply local suppressions and a default failure threshold:
@@ -87,6 +95,8 @@ blocked_tools:
   - run_shell
 restricted_paths:
   - "~/.ssh"
+allowed_registries:
+  - ghcr.io
 require:
   auth_for_http: true
   pinned_packages: true
@@ -95,6 +105,16 @@ require:
 ```
 
 Use `--baseline baseline.json` to suppress known findings in CI while still reporting new findings.
+
+## SBOM and Provenance
+
+Generate an offline CycloneDX SBOM from local project metadata:
+
+```bash
+mcp-audit sbom --path . --out sbom.cdx.json
+```
+
+The SBOM includes Go module requirements, npm dependencies, Docker Compose images, tool metadata, source path, Git commit when available, and Docker image properties that downstream image scanners can consume.
 
 Use `--rules` to load additional YAML rules:
 
@@ -139,6 +159,10 @@ make release-snapshot VERSION=v0.1.0
 ```
 
 Release snapshots produce `.tar.gz` archives for Darwin and Linux on amd64 and arm64, plus SHA-256 checksums.
+
+## VS Code Prototype
+
+A minimal VS Code extension prototype lives in `vscode-extension/`. It contributes `mcp-audit: Scan Workspace` and opens a Markdown scan report in an editor tab.
 
 ## Supported Checks
 
