@@ -11,6 +11,8 @@ jobs:
     permissions:
       contents: read
       id-token: write
+    env:
+      MCP_AUDIT_SIGNING_KEY_PEM: ${{ secrets.MCP_AUDIT_SIGNING_KEY_PEM }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
@@ -19,13 +21,11 @@ jobs:
       - uses: sigstore/cosign-installer@v3
       - run: go test ./...
       - name: Configure signing key
-        if: ${{ secrets.MCP_AUDIT_SIGNING_KEY_PEM != '' }}
+        if: ${{ env.MCP_AUDIT_SIGNING_KEY_PEM != '' }}
         run: |
           printf '%s' "$MCP_AUDIT_SIGNING_KEY_PEM" > signing_key.pem
           chmod 600 signing_key.pem
           echo "MCP_AUDIT_SIGNING_KEY=$PWD/signing_key.pem" >> "$GITHUB_ENV"
-        env:
-          MCP_AUDIT_SIGNING_KEY_PEM: ${{ secrets.MCP_AUDIT_SIGNING_KEY_PEM }}
       - run: make release-snapshot VERSION=${{ github.ref_name }}
       - name: Sign release artifacts with keyless cosign
         run: |
