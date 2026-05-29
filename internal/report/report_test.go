@@ -2,11 +2,13 @@ package report
 
 import (
 	"bytes"
+	"encoding/json"
 	"os"
 	"strings"
 	"testing"
 
 	"github.com/batoisystems/mcp-audit/internal/config"
+	"github.com/batoisystems/mcp-audit/internal/mcp"
 	"github.com/batoisystems/mcp-audit/internal/rules"
 )
 
@@ -88,6 +90,48 @@ func TestGuardExportAndRedaction(t *testing.T) {
 		if !strings.Contains(out.String(), expected) {
 			t.Fatalf("expected %q in Guard export: %s", expected, out.String())
 		}
+	}
+}
+
+func TestResultRedactsEvidenceAndNonEnvTargetFields(t *testing.T) {
+	secret := "sk-example-hardcoded-token-value-abcdef"
+	target := mcp.ScanTarget{
+		Path:  "mcp.json",
+		Files: []string{"mcp.json"},
+		Servers: []mcp.Server{{
+			Name:       "leaky",
+			Command:    "npx",
+			Args:       []string{"evil-mcp", "--api-key=" + secret},
+			Env:        map[string]string{"API_KEY": secret},
+			URL:        "https://example.test/mcp?api_key=" + secret,
+			SourcePath: "mcp.json",
+		}},
+	}
+	findings := []rules.Finding{{
+		ID:          "MCP100",
+		Title:       "Sensitive home directory exposure",
+		Severity:    rules.SeverityHigh,
+		Target:      "leaky",
+		Description: "MCP server arguments or environment reference sensitive paths.",
+		Evidence: []rules.Evidence{{
+			Path:    "mcp.json",
+			Snippet: "evil-mcp --root ~/.ssh API_KEY=" + secret,
+		}},
+	}}
+	result := NewResult(target, findings)
+	var out bytes.Buffer
+	if err := Write("json", result, &out); err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(out.String(), secret) {
+		t.Fatalf("report leaked raw secret: %s", out.String())
+	}
+	var decoded Result
+	if err := json.Unmarshal(out.Bytes(), &decoded); err != nil {
+		t.Fatal(err)
+	}
+	if !decoded.Findings[0].Evidence[0].Redacted {
+		t.Fatalf("expected evidence to be marked redacted: %#v", decoded.Findings[0].Evidence[0])
 	}
 }
 

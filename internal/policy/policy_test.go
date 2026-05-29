@@ -1,6 +1,7 @@
 package policy
 
 import (
+	"os"
 	"testing"
 	"time"
 
@@ -17,6 +18,25 @@ func TestApplySuppressions(t *testing.T) {
 	filtered := Apply(findings, policy, time.Date(2026, 5, 29, 0, 0, 0, 0, time.UTC))
 	if len(filtered) != 1 || filtered[0].ID != "MCP021" {
 		t.Fatalf("unexpected filtered findings: %#v", filtered)
+	}
+}
+
+func TestBlankSuppressionDoesNotApply(t *testing.T) {
+	findings := []rules.Finding{{ID: "MCP001", Target: "unsafe.run_shell"}}
+	policy := Policy{Suppressions: []Suppression{{Reason: "blank should not suppress all"}}}
+	filtered := Apply(findings, policy, time.Date(2026, 5, 29, 0, 0, 0, 0, time.UTC))
+	if len(filtered) != 1 {
+		t.Fatalf("blank suppression should not apply: %#v", filtered)
+	}
+}
+
+func TestLoadRejectsBlankSuppression(t *testing.T) {
+	path := t.TempDir() + "/policy.yaml"
+	if err := os.WriteFile(path, []byte("suppressions:\n  - reason: blank\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Load(path); err == nil {
+		t.Fatalf("expected blank suppression to be rejected")
 	}
 }
 

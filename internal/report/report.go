@@ -30,6 +30,7 @@ type Summary struct {
 
 func NewResult(target mcp.ScanTarget, findings []rules.Finding) Result {
 	target = redactTarget(target)
+	findings = redactFindings(findings)
 	score := 0
 	bySeverity := map[rules.Severity]int{}
 	toolCount, resourceCount, promptCount := 0, 0, 0
@@ -57,22 +58,102 @@ func NewResult(target mcp.ScanTarget, findings []rules.Finding) Result {
 }
 
 func redactTarget(target mcp.ScanTarget) mcp.ScanTarget {
+	target.Path = redactString(target.Path)
+	target.Files = redactStringSlice(target.Files)
 	target.Servers = append([]mcp.Server(nil), target.Servers...)
 	for i := range target.Servers {
-		if len(target.Servers[i].Env) == 0 {
-			continue
-		}
+		server := target.Servers[i]
+		server.Name = redactString(server.Name)
+		server.Command = redactString(server.Command)
+		server.Args = redactStringSlice(server.Args)
+		server.Transport = redactString(server.Transport)
+		server.URL = redactString(server.URL)
+		server.Image = redactString(server.Image)
+		server.SourcePath = redactString(server.SourcePath)
+		server.Description = redactString(server.Description)
 		env := make(map[string]string, len(target.Servers[i].Env))
 		for key, value := range target.Servers[i].Env {
 			if util.LooksSensitiveValue(value) || util.LooksSensitiveName(key) && !isEnvReference(value) {
 				env[key] = util.Redact(value)
 				continue
 			}
-			env[key] = value
+			env[key] = redactString(value)
 		}
-		target.Servers[i].Env = env
+		server.Env = env
+		server.PackageRefs = redactPackageRefs(server.PackageRefs)
+		for j := range server.Tools {
+			server.Tools[j].Name = redactString(server.Tools[j].Name)
+			server.Tools[j].Description = redactString(server.Tools[j].Description)
+		}
+		for j := range server.Resources {
+			server.Resources[j].Name = redactString(server.Resources[j].Name)
+			server.Resources[j].URI = redactString(server.Resources[j].URI)
+			server.Resources[j].Description = redactString(server.Resources[j].Description)
+		}
+		for j := range server.Prompts {
+			server.Prompts[j].Name = redactString(server.Prompts[j].Name)
+			server.Prompts[j].Description = redactString(server.Prompts[j].Description)
+		}
+		server.Auth.Type = redactString(server.Auth.Type)
+		server.Auth.Scopes = redactStringSlice(server.Auth.Scopes)
+		target.Servers[i] = server
 	}
 	return target
+}
+
+func redactFindings(findings []rules.Finding) []rules.Finding {
+	out := append([]rules.Finding(nil), findings...)
+	for i := range out {
+		out[i].Title = redactString(out[i].Title)
+		out[i].Description = redactString(out[i].Description)
+		out[i].Category = redactString(out[i].Category)
+		out[i].Target = redactString(out[i].Target)
+		out[i].Remediation = redactString(out[i].Remediation)
+		out[i].References = redactStringSlice(out[i].References)
+		if len(out[i].Metadata) > 0 {
+			metadata := make(map[string]string, len(out[i].Metadata))
+			for key, value := range out[i].Metadata {
+				metadata[key] = redactString(value)
+			}
+			out[i].Metadata = metadata
+		}
+		out[i].Evidence = append([]rules.Evidence(nil), out[i].Evidence...)
+		for j := range out[i].Evidence {
+			out[i].Evidence[j].Path = redactString(out[i].Evidence[j].Path)
+			if redacted, ok := util.RedactSensitiveString(out[i].Evidence[j].Snippet); ok {
+				out[i].Evidence[j].Snippet = redacted
+				out[i].Evidence[j].Redacted = true
+			} else {
+				out[i].Evidence[j].Snippet = redacted
+			}
+		}
+	}
+	return out
+}
+
+func redactPackageRefs(refs []mcp.PackageRef) []mcp.PackageRef {
+	out := append([]mcp.PackageRef(nil), refs...)
+	for i := range out {
+		out[i].Type = redactString(out[i].Type)
+		out[i].Name = redactString(out[i].Name)
+		out[i].Version = redactString(out[i].Version)
+		out[i].Registry = redactString(out[i].Registry)
+		out[i].Source = redactString(out[i].Source)
+	}
+	return out
+}
+
+func redactStringSlice(values []string) []string {
+	out := append([]string(nil), values...)
+	for i := range out {
+		out[i] = redactString(out[i])
+	}
+	return out
+}
+
+func redactString(value string) string {
+	redacted, _ := util.RedactSensitiveString(value)
+	return redacted
 }
 
 func isEnvReference(value string) bool {

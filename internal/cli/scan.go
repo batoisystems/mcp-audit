@@ -81,7 +81,7 @@ func runScan(args []string, stdout, stderr io.Writer) int {
 	var output io.Writer = stdout
 	var file *os.File
 	if *outPath != "" {
-		file, err = os.Create(*outPath)
+		file, err = createOutputFile(*outPath)
 		if err != nil {
 			fmt.Fprintf(stderr, "failed to create report: %v\n", err)
 			return 2

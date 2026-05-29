@@ -8,6 +8,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"strconv"
+	"strings"
 	"testing"
 	"time"
 )
@@ -209,6 +210,13 @@ func containsMethod(methods []string, expected string) bool {
 		}
 	}
 	return false
+}
+
+func TestReadFrameRejectsOversizedContentLength(t *testing.T) {
+	reader := bufio.NewReader(strings.NewReader("Content-Length: 1048577\r\n\r\n{}"))
+	if _, err := readFrame(reader); err == nil || !strings.Contains(err.Error(), "exceeds maximum") {
+		t.Fatalf("expected oversized frame error, got %v", err)
+	}
 }
 
 func TestDiscoverStdioRequiresOnlyDiscoveryFrames(t *testing.T) {

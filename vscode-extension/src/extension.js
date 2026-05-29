@@ -13,6 +13,11 @@ function activate(context) {
     }
 
     const config = vscode.workspace.getConfiguration("mcpAudit");
+    const executableInspection = config.inspect("executablePath");
+    if (hasWorkspaceExecutablePath(executableInspection)) {
+      vscode.window.showErrorMessage("mcp-audit executablePath must be configured in user settings, not workspace settings.");
+      return;
+    }
     const executable = config.get("executablePath", "mcp-audit");
     const failOn = config.get("failOn", "none");
     const diagnosticsEnabled = config.get("diagnostics.enabled", true);
@@ -114,6 +119,10 @@ function severityFor(severity) {
   }
 }
 
+function hasWorkspaceExecutablePath(inspection) {
+  return Boolean(inspection && (inspection.workspaceValue !== undefined || inspection.workspaceFolderValue !== undefined));
+}
+
 function run(command, args, cwd) {
   return new Promise((resolve) => {
     const child = childProcess.spawn(command, args, { cwd, shell: false });
@@ -140,4 +149,5 @@ function deactivate() {}
 module.exports = {
   activate,
   deactivate,
+  hasWorkspaceExecutablePath,
 };

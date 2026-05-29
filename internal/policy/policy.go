@@ -1,6 +1,7 @@
 package policy
 
 import (
+	"fmt"
 	"os"
 	"strings"
 	"time"
@@ -43,6 +44,9 @@ func Load(path string) (Policy, error) {
 	}
 	var policy Policy
 	if err := yaml.Unmarshal(data, &policy); err != nil {
+		return Policy{}, err
+	}
+	if err := validateSuppressions(policy.Suppressions); err != nil {
 		return Policy{}, err
 	}
 	return policy, nil
@@ -127,6 +131,9 @@ func applySuppressions(findings []rules.Finding, suppressions []Suppression, now
 
 func isSuppressed(finding rules.Finding, suppressions []Suppression, now time.Time) bool {
 	for _, suppression := range suppressions {
+		if isBlankSuppression(suppression) {
+			continue
+		}
 		if suppression.ID != "" && suppression.ID != finding.ID {
 			continue
 		}
@@ -142,6 +149,19 @@ func isSuppressed(finding rules.Finding, suppressions []Suppression, now time.Ti
 		return true
 	}
 	return false
+}
+
+func validateSuppressions(suppressions []Suppression) error {
+	for i, suppression := range suppressions {
+		if isBlankSuppression(suppression) {
+			return fmt.Errorf("suppression %d must set id or target", i)
+		}
+	}
+	return nil
+}
+
+func isBlankSuppression(suppression Suppression) bool {
+	return strings.TrimSpace(suppression.ID) == "" && strings.TrimSpace(suppression.Target) == ""
 }
 
 func checkBlockedTools(server mcp.Server, blocked []string) []rules.Finding {

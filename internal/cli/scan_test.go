@@ -2,6 +2,8 @@ package cli
 
 import (
 	"bytes"
+	"os"
+	"path/filepath"
 	"testing"
 )
 
@@ -88,5 +90,33 @@ func TestSBOMCommand(t *testing.T) {
 	}
 	if !bytes.Contains(stdout.Bytes(), []byte("example/mcp-db")) {
 		t.Fatalf("expected Docker image component: %s", stdout.String())
+	}
+}
+
+func TestScanRefusesSymlinkOutput(t *testing.T) {
+	dir := t.TempDir()
+	configPath := filepath.Join(dir, "mcp.json")
+	outsidePath := filepath.Join(dir, "outside.md")
+	reportPath := filepath.Join(dir, "report.md")
+	if err := os.WriteFile(configPath, []byte(`{"mcpServers":{"safe":{"command":"node","args":["server.js"]}}}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(outsidePath, []byte("original"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(outsidePath, reportPath); err != nil {
+		t.Fatal(err)
+	}
+	var stdout, stderr bytes.Buffer
+	code := Execute([]string{"scan", "--config", configPath, "--out", reportPath, "--quiet"}, &stdout, &stderr)
+	if code != 2 {
+		t.Fatalf("expected exit 2, got %d stdout=%s stderr=%s", code, stdout.String(), stderr.String())
+	}
+	contents, err := os.ReadFile(outsidePath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(contents) != "original" {
+		t.Fatalf("symlink target was overwritten: %q", string(contents))
 	}
 }

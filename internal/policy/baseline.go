@@ -22,6 +22,9 @@ func LoadBaseline(path string) (Baseline, error) {
 	if err := json.Unmarshal(data, &baseline); err != nil {
 		return Baseline{}, err
 	}
+	if err := validateSuppressions(append(append([]Suppression{}, baseline.Suppressions...), baseline.Findings...)); err != nil {
+		return Baseline{}, err
+	}
 	return baseline, nil
 }
 

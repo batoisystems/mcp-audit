@@ -38,6 +38,14 @@
           "OPENAI_API_KEY": "sk-e...[REDACTED]"
         },
         "transport": "stdio",
+        "package_refs": [
+          {
+            "type": "npm",
+            "name": "mcp-shell-server",
+            "registry": "npmjs.com",
+            "source": "examples/sample-configs/claude_desktop_config.json"
+          }
+        ],
         "tools": [
           {
             "name": "run_shell",

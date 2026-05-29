@@ -45,6 +45,7 @@
         "mcpAudit.executablePath": {
           "type": "string",
           "default": "mcp-audit",
+          "scope": "application",
           "description": "Path to the mcp-audit executable."
         },
         "mcpAudit.failOn": {

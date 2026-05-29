@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"net/url"
 	"os"
 	"path/filepath"
 	"sort"
@@ -262,6 +263,7 @@ func normalizeServer(name string, value any, path string) (mcp.Server, bool) {
 	server.Tools = toolSlice(obj["tools"])
 	server.Resources = resourceSlice(obj["resources"])
 	server.Prompts = promptSlice(obj["prompts"])
+	server.PackageRefs = packageRefsFromCommand(strings.Join(append([]string{server.Command}, server.Args...), " "), path)
 	if authObj, ok := obj["auth"].(map[string]any); ok {
 		server.Auth.Type = stringValue(authObj["type"], "")
 		server.Auth.Scopes = stringSlice(authObj["scopes"])
@@ -276,16 +278,40 @@ func packageRefsFromCommand(command, source string) []mcp.PackageRef {
 		if field != "npx" && field != "npm" && field != "pnpm" && field != "yarn" {
 			continue
 		}
-		for _, arg := range fields[i+1:] {
+		registry := "npmjs.com"
+		for j := i + 1; j < len(fields); j++ {
+			arg := fields[j]
+			if strings.HasPrefix(arg, "--registry=") {
+				registry = normalizeRegistry(strings.TrimPrefix(arg, "--registry="))
+				continue
+			}
+			if arg == "--registry" {
+				if j+1 < len(fields) {
+					registry = normalizeRegistry(fields[j+1])
+					j++
+				}
+				continue
+			}
 			if strings.HasPrefix(arg, "-") || arg == "exec" || arg == "dlx" {
 				continue
 			}
 			name, version := splitPackageVersion(arg)
-			refs = append(refs, mcp.PackageRef{Type: "npm", Name: name, Version: version, Registry: "npmjs.com", Source: source})
+			refs = append(refs, mcp.PackageRef{Type: "npm", Name: name, Version: version, Registry: registry, Source: source})
 			break
 		}
 	}
 	return refs
+}
+
+func normalizeRegistry(value string) string {
+	value = strings.TrimSpace(value)
+	if value == "" {
+		return ""
+	}
+	if parsed, err := url.Parse(value); err == nil && parsed.Host != "" {
+		return strings.TrimPrefix(strings.ToLower(parsed.Host), "www.")
+	}
+	return strings.TrimPrefix(strings.ToLower(strings.Trim(value, "/")), "www.")
 }
 
 func splitPackageVersion(value string) (string, string) {

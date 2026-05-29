@@ -17,6 +17,8 @@ import (
 	"github.com/batoisystems/mcp-audit/internal/mcp"
 )
 
+const maxStdioFrameBytes = 1 << 20
+
 type Result struct {
 	URL        string          `json:"url,omitempty"`
 	Command    string          `json:"command,omitempty"`
@@ -291,6 +293,9 @@ func readFrame(reader *bufio.Reader) (json.RawMessage, error) {
 	}
 	if contentLength <= 0 {
 		return nil, fmt.Errorf("missing content-length")
+	}
+	if contentLength > maxStdioFrameBytes {
+		return nil, fmt.Errorf("content-length %d exceeds maximum %d", contentLength, maxStdioFrameBytes)
 	}
 	payload := make([]byte, contentLength)
 	if _, err := io.ReadFull(reader, payload); err != nil {

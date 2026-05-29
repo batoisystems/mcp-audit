@@ -56,7 +56,7 @@ func runPolicy(args []string, stdout, stderr io.Writer) int {
 	output := stdout
 	var file *os.File
 	if *outPath != "" {
-		file, err = os.Create(*outPath)
+		file, err = createOutputFile(*outPath)
 		if err != nil {
 			fmt.Fprintf(stderr, "failed to create report: %v\n", err)
 			return 2
